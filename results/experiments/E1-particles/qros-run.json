@@ -1,0 +1,39 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "market-particle-filter",
+ "experiment": {
+  "name": "E1-particles How many particles are necessary?",
+  "family": "E1",
+  "tags": [
+   "smc",
+   "monte-carlo-error",
+   "kalman"
+  ],
+  "notes": "How does particle-filter accuracy scale with the number of particles, the series length and the informativeness of the observations?"
+ },
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "params": {
+  "quick": false,
+  "seed": 20261127,
+  "model_A": "local level sigma_x=1 sigma_y=1",
+  "resampling": "systematic",
+  "ess_threshold": 0.5
+ },
+ "data": [],
+ "results": {
+  "metrics": {
+   "slope": -0.5201324443,
+   "rel_rmse_T200_N1000": 0.0460430141,
+   "loglik_sd_T200_N1000": 0.5639785402,
+   "T_ratio_needed": 3.3333333333
+  }
+ },
+ "seed": 20261127,
+ "started_at": "2026-11-29T16:06:28Z",
+ "finished_at": "2026-11-29T16:11:17Z"
+}

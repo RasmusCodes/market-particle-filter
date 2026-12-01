@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RasmusCodes/market-particle-filter/schemas/project.schema.json",
+  "title": "Rasmus Quant platform project metadata (project.json)",
+  "type": "object",
+  "required": ["schema", "name", "slug", "version", "model_version", "category", "summary", "repository", "license",
+               "entry_points", "outputs", "experiments", "generated_at"],
+  "properties": {
+    "schema": {"const": "rasmusquant.project/1"},
+    "name": {"type": "string"}, "slug": {"type": "string"}, "package": {"type": "string"},
+    "version": {"type": "string"}, "model_version": {"type": "string"},
+    "category": {"enum": ["quant_trading", "derivatives", "alt_data", "equity_research", "portfolio", "game_theory", "research_tools"]},
+    "summary": {"type": "string"}, "repository": {"type": "string", "format": "uri"}, "homepage": {"type": "string", "format": "uri"},
+    "license": {"type": "string"}, "languages": {"type": "array", "items": {"type": "string"}},
+    "entry_points": {"type": "object", "additionalProperties": {"type": "string"}},
+    "outputs": {"type": "object", "additionalProperties": {"type": "string"}},
+    "schemas": {"type": "array", "items": {"type": "string"}},
+    "data_classes": {"type": "array", "items": {"enum": ["synthetic", "historical", "backtest", "live"]}},
+    "experiments": {"type": "array", "items": {"type": "object", "required": ["id", "title", "data_class", "run_id"]}},
+    "companies": {"type": "array", "items": {"type": "string"}},
+    "generated_at": {"type": "string", "format": "date-time"}
+  }
+}

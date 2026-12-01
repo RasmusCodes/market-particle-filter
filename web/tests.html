@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine parity checks</title>
+<link rel="stylesheet" href="css/mpf.css?v=20261201a">
+<style>body { margin: 0; font-family: system-ui, sans-serif; background: #fbfaf6; } .wrap { max-width: 1000px; margin: 0 auto; padding: 16px; }</style>
+</head>
+<body>
+<div class="wrap mpf">
+  <h2 class="mpf-title">JavaScript engine vs Python engine</h2>
+  <p class="mpf-sub">Every value in data/parity.json was produced by the Python package with the shared counter-based
+  random generator; the browser must reproduce it.</p>
+  <p id="summary" class="mpf-loading">Running...</p>
+  <div id="out"></div>
+  <pre id="json" hidden></pre>
+</div>
+<script type="module">
+  import { runParity } from "./js/selftest.js?v=20261201a";
+  const P = await (await fetch("data/parity.json")).json();
+  const R = runParity(P);
+  const pass = R.filter((r) => r.ok).length;
+  document.getElementById("summary").innerHTML = `<b class="${pass === R.length ? "mpf-pass" : "mpf-fail"}">${pass} of ${R.length} checks pass</b>`;
+  document.getElementById("out").innerHTML = `<table class="mpf-table"><thead><tr><th>check</th><th>result</th><th>detail</th></tr></thead><tbody>` +
+    R.map((r) => `<tr><td>${r.name}</td><td class="${r.ok ? "mpf-pass" : "mpf-fail"}">${r.ok ? "pass" : "FAIL"}</td><td>${r.detail}</td></tr>`).join("") + "</tbody></table>";
+  const j = document.getElementById("json");
+  j.textContent = JSON.stringify({ pass, total: R.length, results: R });
+  document.title = `${pass}/${R.length} parity checks`;
+</script>
+</body>
+</html>

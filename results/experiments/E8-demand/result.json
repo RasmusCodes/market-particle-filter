@@ -1,0 +1,319 @@
+{
+ "schema": "marketpf.experiment-result/1",
+ "experiment_id": "E8-demand",
+ "run_id": "E8-demand-20261130T144412-4fb768",
+ "title": "Demand strength of hardware and semiconductor makers",
+ "question": "Does fusing industry production, peers' results, analyst revisions, Wikipedia attention and stock returns into a latent demand state nowcast reported revenue growth better than history alone?",
+ "method": "56 companies (formed 2015-12-31), weekly point-in-time channels with delays and mixed frequencies; calibration 2005-2016; nowcasts one week before each 2019-2026 release; Kalman and particle filters",
+ "expectation": "Peers and industry data help a little; returns and attention add little; nothing replaces the company's own guidance (not in this data set).",
+ "data_class": "historical",
+ "tags": [
+  "demand",
+  "nowcasting",
+  "real-data",
+  "mixed-frequency",
+  "delayed-observations"
+ ],
+ "model_version": "mpf-1.0.0",
+ "package_version": "1.0.0",
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "config": {
+  "quick": false,
+  "seed": 20261127,
+  "train": [
+   "2005-01-01",
+   "2016-12-31"
+  ],
+  "alt_train": [
+   "2016-07-01",
+   "2018-12-31"
+  ],
+  "test_start": "2019-01-01",
+  "firms": 56,
+  "params": {
+   "rho_q": 0.6973927477,
+   "rho_w": 0.9726571913,
+   "sigma_w": 0.0515726327,
+   "pooled_mu": 0.0944401307,
+   "peer_weeks_per_quarter": 6.5957268538,
+   "ind_a": 0.0850212217,
+   "ind_b": 0.1481016214,
+   "ind_scale": 0.2610660811,
+   "peer_a": 0.059704265,
+   "peer_b": 0.1745337736,
+   "peer_scale": 0.3003333072,
+   "ret_b": 0.1488114251,
+   "ret_scale": 0.0479795421,
+   "an_b": 0.0034672533,
+   "an_scale": 0.0025845611,
+   "alt_a": 0.1326579436,
+   "alt_b": 0.2396843079,
+   "alt_scale": 1.1221663359
+  }
+ },
+ "config_hash": "58ba7c7fcad8eacd",
+ "started_at": "2026-11-30T14:44:12Z",
+ "finished_at": "2026-11-30T14:47:15Z",
+ "runtime_seconds": 183.4,
+ "data_provenance": [
+  {
+   "dataset": "fundamentals",
+   "source": "WRDS Compustat fundq",
+   "license": "licensed",
+   "timestamp_basis": "compustat_rdq",
+   "path": "data/obs/fundamentals.parquet",
+   "sha256": "1512ca29557cd77198d29c21803312bc078b68d1033163c3a34fcb45c5dc2298"
+  },
+  {
+   "dataset": "prices",
+   "source": "WRDS Compustat secd",
+   "license": "licensed",
+   "timestamp_basis": "exchange_close",
+   "path": "data/obs/prices.parquet",
+   "sha256": "fedc4956283ec05cfba2d4e41fffb26f9f8f0e4ce7427f6f65a3d99553b0784b"
+  },
+  {
+   "dataset": "analyst_eps",
+   "source": "WRDS I/B/E/S statsumu_epsus",
+   "license": "licensed",
+   "timestamp_basis": "ibes_statpers",
+   "path": "data/obs/analyst_eps.parquet",
+   "sha256": "8ad7e99a7730f55842f747817eb9877bd60ae5dbb25e3203e6a778b52a9a60b3"
+  },
+  {
+   "dataset": "industry",
+   "source": "ALFRED first releases",
+   "license": "open",
+   "timestamp_basis": "alfred_vintage",
+   "path": "data/obs/industry.parquet",
+   "sha256": "fe811af11f24d8c09d7d6bc364f2249884e1fdced00af605517d61c4bded9824"
+  },
+  {
+   "dataset": "alt_attention",
+   "source": "Wikimedia pageviews",
+   "license": "open",
+   "timestamp_basis": "wikimedia_monthly",
+   "path": "data/obs/alt_attention.parquet",
+   "sha256": "7561d8001a272119d342d87b0ab06164f5b6be857280c2171cff1e2db5229d7a"
+  },
+  {
+   "dataset": "market_return",
+   "source": "Ken French",
+   "license": "open",
+   "timestamp_basis": "french_library",
+   "path": "data/obs/market_return.parquet",
+   "sha256": "21609d4150ed361b55189f11e7d95bb18f4194dc7135cf56c7b055e9cae7439d"
+  }
+ ],
+ "answer": {
+  "text": "Out of sample (releases 2019-2026, 1197 firm-quarters), the all-channel Kalman nowcast of year-on-year revenue growth has RMSE 19.5 pp against 19.7 pp for a history-only AR(1) (DM p = 0.679) and 20.5 pp for the random walk; revenue-only state-space 20.0 pp. The most useful single extra channel is 'peers' (19.9 pp). Heavy-tailed particle filter, all channels: 18.7 pp; 80% intervals cover 81% (Kalman) and 80% (particle). With the revenue channel alone both filters target the same posterior, so their difference is pure particle approximation error: the particle nowcasts differ from the exact Kalman ones by 8.7 pp (RMS) and score 19.1 pp against 20.0 pp. The error is large because a quarterly figure is a 13-week average published up to 16 weeks late, evaluated on states up to 28 weeks back where the particles' ancestry has collapsed (E2); that it lowered the RMSE in this sample is luck, not a property of the method. No configuration beats the history-only AR(1) at the 5% level (best p = 0.12).",
+  "metrics": {
+   "rmse_all_kalman": 19.5448597876,
+   "rmse_ar1": 19.6746073724,
+   "rmse_rw": 20.4854850839,
+   "dm_p_all_vs_ar1": 0.6791401877,
+   "rmse_all_pf": 18.687932042
+  }
+ },
+ "summary": {
+  "scores": [
+   {
+    "variant": "all channels",
+    "filter": "particle (Student-t channels)",
+    "n": 1197,
+    "rmse_pp": 18.687932042,
+    "mae_pp": 11.0286625523,
+    "crps_pp": 8.7838461756,
+    "coverage80": 0.7978279031,
+    "dm_t_vs_ar1": -1.5945752643,
+    "p_vs_ar1": 0.1209533705,
+    "msfe_diff_vs_ar1": -0.0036646279
+   },
+   {
+    "variant": "revenue only",
+    "filter": "particle (Student-t channels)",
+    "n": 1197,
+    "rmse_pp": 19.1413815741,
+    "mae_pp": 11.5457271928,
+    "crps_pp": 9.1761241143,
+    "coverage80": 0.7852965748,
+    "dm_t_vs_ar1": -0.9025267588,
+    "p_vs_ar1": 0.3737367001,
+    "msfe_diff_vs_ar1": -0.0019457813
+   },
+   {
+    "variant": "all channels",
+    "filter": "Kalman",
+    "n": 1197,
+    "rmse_pp": 19.5448597876,
+    "mae_pp": 11.159462006,
+    "crps_pp": 8.7862661287,
+    "coverage80": 0.8070175439,
+    "dm_t_vs_ar1": -0.4175691805,
+    "p_vs_ar1": 0.6791401877,
+    "msfe_diff_vs_ar1": -0.0009217616
+   },
+   {
+    "variant": "AR(1), history only",
+    "filter": "baseline",
+    "n": 1197,
+    "rmse_pp": 19.6746073724,
+    "mae_pp": 12.1751670874,
+    "crps_pp": 9.4578751414,
+    "coverage80": 0.8437761069,
+    "dm_t_vs_ar1": null,
+    "p_vs_ar1": null,
+    "msfe_diff_vs_ar1": 0.0
+   },
+   {
+    "variant": "+ peers",
+    "filter": "Kalman",
+    "n": 1197,
+    "rmse_pp": 19.8517312541,
+    "mae_pp": 11.3574923987,
+    "crps_pp": 8.9435221368,
+    "coverage80": 0.8145363409,
+    "dm_t_vs_ar1": 0.1260894159,
+    "p_vs_ar1": 0.900475384,
+    "msfe_diff_vs_ar1": 0.000268844
+   },
+   {
+    "variant": "+ stock returns",
+    "filter": "Kalman",
+    "n": 1197,
+    "rmse_pp": 19.8993372141,
+    "mae_pp": 11.4510880745,
+    "crps_pp": 8.9755596626,
+    "coverage80": 0.8045112782,
+    "dm_t_vs_ar1": 0.1898150917,
+    "p_vs_ar1": 0.8506914827,
+    "msfe_diff_vs_ar1": 0.0004413336
+   },
+   {
+    "variant": "+ industry",
+    "filter": "Kalman",
+    "n": 1197,
+    "rmse_pp": 19.9222411856,
+    "mae_pp": 11.4518824947,
+    "crps_pp": 9.0025776597,
+    "coverage80": 0.8011695906,
+    "dm_t_vs_ar1": 0.2731445635,
+    "p_vs_ar1": 0.7865535875,
+    "msfe_diff_vs_ar1": 0.0005665662
+   },
+   {
+    "variant": "+ analyst revisions",
+    "filter": "Kalman",
+    "n": 1197,
+    "rmse_pp": 20.0063608487,
+    "mae_pp": 11.5226259151,
+    "crps_pp": 9.0427683334,
+    "coverage80": 0.8028404344,
+    "dm_t_vs_ar1": 0.3918026959,
+    "p_vs_ar1": 0.6978845396,
+    "msfe_diff_vs_ar1": 0.0008657675
+   },
+   {
+    "variant": "+ Wikipedia attention",
+    "filter": "Kalman",
+    "n": 1197,
+    "rmse_pp": 20.0447239639,
+    "mae_pp": 11.5435607981,
+    "crps_pp": 9.0609246807,
+    "coverage80": 0.8020050125,
+    "dm_t_vs_ar1": 0.4711320403,
+    "p_vs_ar1": 0.6408451619,
+    "msfe_diff_vs_ar1": 0.0010287085
+   },
+   {
+    "variant": "revenue only",
+    "filter": "Kalman",
+    "n": 1197,
+    "rmse_pp": 20.0492717168,
+    "mae_pp": 11.5453308909,
+    "crps_pp": 9.0630596954,
+    "coverage80": 0.8028404344,
+    "dm_t_vs_ar1": 0.4782308733,
+    "p_vs_ar1": 0.6358413528,
+    "msfe_diff_vs_ar1": 0.0010425845
+   },
+   {
+    "variant": "random walk (last YoY)",
+    "filter": "baseline",
+    "n": 1197,
+    "rmse_pp": 20.4854850839,
+    "mae_pp": 11.3860088484,
+    "crps_pp": 9.8809119998,
+    "coverage80": 0.9231411863,
+    "dm_t_vs_ar1": 1.391108094,
+    "p_vs_ar1": 0.1740971769,
+    "msfe_diff_vs_ar1": 0.0027994381
+   }
+  ],
+  "calibration": [
+   {
+    "channel": "industry",
+    "intercept": 0.0850212217,
+    "slope": 0.1481016214,
+    "resid_sd": 0.1507265722,
+    "n": 2387,
+    "on": "g"
+   },
+   {
+    "channel": "peers",
+    "intercept": 0.059704265,
+    "slope": 0.1745337736,
+    "resid_sd": 0.1169424444,
+    "n": 2387,
+    "on": "g"
+   },
+   {
+    "channel": "returns (quarterly sum)",
+    "intercept": 0.0,
+    "slope": 0.1488114251,
+    "resid_sd": 0.1729926991,
+    "n": 2339,
+    "on": "dg"
+   },
+   {
+    "channel": "analyst revisions (quarterly sum)",
+    "intercept": 0.0,
+    "slope": 0.0034672533,
+    "resid_sd": 0.0044765911,
+    "n": 2387,
+    "on": "dg"
+   },
+   {
+    "channel": "Wikipedia YoY",
+    "intercept": 0.1326579436,
+    "slope": 0.2396843079,
+    "resid_sd": 0.6478830361,
+    "n": 411,
+    "on": "g"
+   },
+   {
+    "channel": "AR(1) quarterly",
+    "intercept": 0.0944401307,
+    "slope": 0.6973927477,
+    "resid_sd": 0.222060815,
+    "n": 2387,
+    "on": "g_prev"
+   }
+  ],
+  "n_firms": 56
+ },
+ "notes": [
+  "Model revision recorded before the full run: in the development run (quick mode, 16 companies) the peers channel used the quarterly residual sd for every weekly peer median, which counts the same quarter several times (RMSE 15.7 pp vs 13.7 revenue-only). Its noise is now inflated by sqrt(mean reporting weeks per quarter) measured on the training window, as for the monthly channels."
+ ],
+ "failed_or_negative": [],
+ "tables": [
+  "tables/calibration_regressions.csv",
+  "tables/nowcasts.csv",
+  "tables/scores.csv"
+ ]
+}

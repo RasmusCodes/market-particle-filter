@@ -1,0 +1,21 @@
+# Pinned from the development environment (Python 3.12, Windows 11). Core needs only the first block.
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.1
+pyarrow==26.0.1
+duckdb==2.0.1
+requests==2.34.2
+# comparison libraries (tests and experiments check the from-scratch code against them)
+statsmodels==0.15.0
+filterpy==2.0.0
+particles==0.3
+numba==0.68.1
+# optional: API, WRDS connector, math rendering, tests
+fastapi==0.165.0
+uvicorn==0.54.0
+httpx==0.29.0
+pydantic==2.14.4
+psycopg2-binary==2.9.13
+SQLAlchemy==2.1.9
+latex2mathml==3.81.1
+pytest==9.2.0

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RasmusCodes/market-particle-filter/schemas/observation.schema.json",
+  "title": "marketpf observation row (data/obs/<name>.parquet, one row per published value)",
+  "type": "object",
+  "required": ["entity", "series", "channel", "source_time", "available_time", "value", "source", "timestamp_basis", "license"],
+  "properties": {
+    "entity": {"type": "string", "description": "company key (Compustat GVKEY), industry (NAICS3344) or market"},
+    "series": {"type": "string", "description": "series inside its source, e.g. saleq, medptg, IPG3344S:yoy"},
+    "channel": {"type": "string", "description": "model channel: price, fundamental, analyst_target, analyst_eps, eps_actual, industry, alt_attention, market_return"},
+    "source_time": {"type": "string", "format": "date-time", "description": "UTC time the value refers to (period end, close)"},
+    "available_time": {"type": "string", "format": "date-time", "description": "UTC time the value became public; never before source_time minus one day"},
+    "value": {"type": "number"},
+    "unit": {"type": "string"},
+    "vintage": {"type": "string", "description": "vintage date for revised series (ALFRED), else empty"},
+    "source": {"type": "string", "description": "provider, e.g. wrds.comp.fundq, alfred, french, wikimedia"},
+    "source_ref": {"type": "string", "description": "key that finds the record again in its source"},
+    "timestamp_basis": {"enum": ["exchange_close", "ibes_announcement", "ibes_statpers", "compustat_rdq", "alfred_vintage",
+                                 "wikimedia_monthly", "french_library", "synthetic"]},
+    "license": {"enum": ["open", "licensed"]}
+  }
+}

@@ -1,0 +1,118 @@
+{
+ "schema": "marketpf.experiment-result/1",
+ "experiment_id": "E3-outliers",
+ "run_id": "E3-outliers-20261129T161320-71849e",
+ "title": "How robust is the filter to outliers?",
+ "question": "What do isolated outliers and persistent contradictory observations do to Gaussian and heavy-tailed filters?",
+ "method": "local level with injected outliers (size 0-50 sds, rate 0-20%, bursts); KF vs Gaussian, Student-t and mixture particle filters; 30 datasets per setting",
+ "expectation": "Gaussian filters (KF or PF) are dragged in proportion to the outlier; heavy tails bound the influence at a small cost on clean data; bursts are eventually believed.",
+ "data_class": "synthetic",
+ "tags": [
+  "robustness",
+  "heavy-tails",
+  "outliers"
+ ],
+ "model_version": "mpf-1.0.0",
+ "package_version": "1.0.0",
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "config": {
+  "quick": false,
+  "seed": 20261127,
+  "T": 300,
+  "N": 2000,
+  "sigma_x": 0.05,
+  "sigma_y": 0.05,
+  "replicates": 30
+ },
+ "config_hash": "37c5adc18259e45a",
+ "started_at": "2026-11-29T16:13:20Z",
+ "finished_at": "2026-11-29T16:15:56Z",
+ "runtime_seconds": 155.66,
+ "data_provenance": [],
+ "answer": {
+  "text": "Robustness comes from the likelihood, not from the particles. With 2% outliers of 10 noise-sds the Kalman filter's RMSE is 0.0616 and the Gaussian particle filter's 0.0555, against 0.0428 for a Student-t likelihood and 0.0408 for an explicit outlier mixture; at 50 sds the Gaussian filters' error is 0.2388 while the heavy-tailed ones stay at 0.0405. Where the Gaussian particle filter beats the exact Gaussian (Kalman) answer, that is Monte Carlo failure, not robustness: its weights collapse onto the few particles nearest the outlier (ESS below 1% of N on 2.9% of steps at 50 sds, against 0.0% for the Student-t filter), which happen to be less extreme than the exact posterior. The Student-t model costs +3.1% RMSE when there are no outliers. A persistent contradictory burst is different: every model eventually follows a feed that stays wrong (burst RMSE KF 0.1151, Student-t 0.1125); heavy tails delay that, they cannot prevent it.",
+  "metrics": {
+   "rmse_k10_kf": 0.0615758697,
+   "rmse_k10_t": 0.0428403896,
+   "rmse_k50_kf": 0.2388168609,
+   "rmse_k50_t": 0.0405280039,
+   "clean_cost_t": 0.0310296594
+  }
+ },
+ "summary": {
+  "rmse_by_outlier_size": [
+   {
+    "k": 0,
+    "KF": 0.0390524249,
+    "PF-Gaussian": 0.0391060726,
+    "PF-Student-t(4)": 0.0402642083,
+    "PF-mixture": 0.0395495999
+   },
+   {
+    "k": 3,
+    "KF": 0.0414880202,
+    "PF-Gaussian": 0.0414520661,
+    "PF-Student-t(4)": 0.0417730266,
+    "PF-mixture": 0.0413852969
+   },
+   {
+    "k": 5,
+    "KF": 0.0458656245,
+    "PF-Gaussian": 0.0459231394,
+    "PF-Student-t(4)": 0.0430681481,
+    "PF-mixture": 0.0432048106
+   },
+   {
+    "k": 10,
+    "KF": 0.0615758697,
+    "PF-Gaussian": 0.0555019835,
+    "PF-Student-t(4)": 0.0428403896,
+    "PF-mixture": 0.0407910995
+   },
+   {
+    "k": 20,
+    "KF": 0.1015305352,
+    "PF-Gaussian": 0.0579510857,
+    "PF-Student-t(4)": 0.0398326017,
+    "PF-mixture": 0.0393579714
+   },
+   {
+    "k": 50,
+    "KF": 0.2388168609,
+    "PF-Gaussian": 0.0558855934,
+    "PF-Student-t(4)": 0.0405280039,
+    "PF-mixture": 0.0404644888
+   }
+  ],
+  "coverage90_k10": {
+   "KF": 0.8605555556,
+   "PF-Gaussian": 0.856,
+   "PF-Student-t(4)": 0.9268888889,
+   "PF-mixture": 0.9055555556
+  },
+  "cost_of_t_without_outliers": 0.0310296594,
+  "burst_rmse": {
+   "KF": 0.1151326699,
+   "PF-Gaussian": 0.1133253468,
+   "PF-Student-t(4)": 0.1124707357,
+   "PF-mixture": 0.1148811189
+  },
+  "collapse_k10": {
+   "KF": null,
+   "PF-Gaussian": 0.027,
+   "PF-Student-t(4)": 0.0002222222,
+   "PF-mixture": 0.0
+  }
+ },
+ "notes": [],
+ "failed_or_negative": [],
+ "tables": [
+  "tables/runs.csv",
+  "tables/summary.csv"
+ ]
+}

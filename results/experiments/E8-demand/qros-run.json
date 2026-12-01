@@ -1,0 +1,118 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "market-particle-filter",
+ "experiment": {
+  "name": "E8-demand Demand strength of hardware and semiconductor makers",
+  "family": "E8",
+  "tags": [
+   "demand",
+   "nowcasting",
+   "real-data",
+   "mixed-frequency",
+   "delayed-observations"
+  ],
+  "notes": "Does fusing industry production, peers' results, analyst revisions, Wikipedia attention and stock returns into a latent demand state nowcast reported revenue growth better than history alone?"
+ },
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "params": {
+  "quick": false,
+  "seed": 20261127,
+  "train": [
+   "2005-01-01",
+   "2016-12-31"
+  ],
+  "alt_train": [
+   "2016-07-01",
+   "2018-12-31"
+  ],
+  "test_start": "2019-01-01",
+  "firms": 56,
+  "params": {
+   "rho_q": 0.6973927477,
+   "rho_w": 0.9726571913,
+   "sigma_w": 0.0515726327,
+   "pooled_mu": 0.0944401307,
+   "peer_weeks_per_quarter": 6.5957268538,
+   "ind_a": 0.0850212217,
+   "ind_b": 0.1481016214,
+   "ind_scale": 0.2610660811,
+   "peer_a": 0.059704265,
+   "peer_b": 0.1745337736,
+   "peer_scale": 0.3003333072,
+   "ret_b": 0.1488114251,
+   "ret_scale": 0.0479795421,
+   "an_b": 0.0034672533,
+   "an_scale": 0.0025845611,
+   "alt_a": 0.1326579436,
+   "alt_b": 0.2396843079,
+   "alt_scale": 1.1221663359
+  }
+ },
+ "data": [
+  {
+   "dataset": "fundamentals",
+   "source": "WRDS Compustat fundq",
+   "license": "licensed",
+   "timestamp_basis": "compustat_rdq",
+   "path": "data/obs/fundamentals.parquet",
+   "sha256": "1512ca29557cd77198d29c21803312bc078b68d1033163c3a34fcb45c5dc2298"
+  },
+  {
+   "dataset": "prices",
+   "source": "WRDS Compustat secd",
+   "license": "licensed",
+   "timestamp_basis": "exchange_close",
+   "path": "data/obs/prices.parquet",
+   "sha256": "fedc4956283ec05cfba2d4e41fffb26f9f8f0e4ce7427f6f65a3d99553b0784b"
+  },
+  {
+   "dataset": "analyst_eps",
+   "source": "WRDS I/B/E/S statsumu_epsus",
+   "license": "licensed",
+   "timestamp_basis": "ibes_statpers",
+   "path": "data/obs/analyst_eps.parquet",
+   "sha256": "8ad7e99a7730f55842f747817eb9877bd60ae5dbb25e3203e6a778b52a9a60b3"
+  },
+  {
+   "dataset": "industry",
+   "source": "ALFRED first releases",
+   "license": "open",
+   "timestamp_basis": "alfred_vintage",
+   "path": "data/obs/industry.parquet",
+   "sha256": "fe811af11f24d8c09d7d6bc364f2249884e1fdced00af605517d61c4bded9824"
+  },
+  {
+   "dataset": "alt_attention",
+   "source": "Wikimedia pageviews",
+   "license": "open",
+   "timestamp_basis": "wikimedia_monthly",
+   "path": "data/obs/alt_attention.parquet",
+   "sha256": "7561d8001a272119d342d87b0ab06164f5b6be857280c2171cff1e2db5229d7a"
+  },
+  {
+   "dataset": "market_return",
+   "source": "Ken French",
+   "license": "open",
+   "timestamp_basis": "french_library",
+   "path": "data/obs/market_return.parquet",
+   "sha256": "21609d4150ed361b55189f11e7d95bb18f4194dc7135cf56c7b055e9cae7439d"
+  }
+ ],
+ "results": {
+  "metrics": {
+   "rmse_all_kalman": 19.5448597876,
+   "rmse_ar1": 19.6746073724,
+   "rmse_rw": 20.4854850839,
+   "dm_p_all_vs_ar1": 0.6791401877,
+   "rmse_all_pf": 18.687932042
+  }
+ },
+ "seed": 20261127,
+ "started_at": "2026-11-30T14:44:12Z",
+ "finished_at": "2026-11-30T14:47:15Z"
+}

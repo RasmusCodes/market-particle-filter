@@ -1,0 +1,78 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "market-particle-filter",
+ "experiment": {
+  "name": "E9-credit Latent credit risk: Wolfspeed before its 2025 Chapter 11",
+  "family": "E9",
+  "tags": [
+   "credit",
+   "merton",
+   "nonlinear",
+   "real-data",
+   "case-study"
+  ],
+  "notes": "What does a Merton particle filter with trading noise say about a real issuer's default probability, week by week, as its equity collapses?"
+ },
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "params": {
+  "quick": false,
+  "seed": 20261127,
+  "est_end": "2021-12-31",
+  "tau": 1.0,
+  "sigma_A": 0.5,
+  "delta": 0.02,
+  "grid_sigma": [
+   0.12,
+   0.16,
+   0.2,
+   0.25,
+   0.3,
+   0.35,
+   0.4,
+   0.5,
+   0.6,
+   0.75
+  ],
+  "grid_delta": [
+   0.005,
+   0.01,
+   0.02,
+   0.04,
+   0.08
+  ]
+ },
+ "data": [
+  {
+   "dataset": "prices",
+   "source": "WRDS Compustat secd",
+   "license": "licensed",
+   "timestamp_basis": "exchange_close",
+   "path": "data/obs/prices.parquet",
+   "sha256": "fedc4956283ec05cfba2d4e41fffb26f9f8f0e4ce7427f6f65a3d99553b0784b"
+  },
+  {
+   "dataset": "fundamentals",
+   "source": "WRDS Compustat fundq",
+   "license": "licensed",
+   "timestamp_basis": "compustat_rdq",
+   "path": "data/obs/fundamentals.parquet",
+   "sha256": "1512ca29557cd77198d29c21803312bc078b68d1033163c3a34fcb45c5dc2298"
+  }
+ ],
+ "results": {
+  "metrics": {
+   "sigma_A": 0.5,
+   "delta": 0.02,
+   "pd_median_2021_end": 0.0,
+   "last_pd_median": 0.898949695
+  }
+ },
+ "seed": 20261127,
+ "started_at": "2026-11-30T06:59:59Z",
+ "finished_at": "2026-11-30T07:00:26Z"
+}

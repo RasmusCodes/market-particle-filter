@@ -1,0 +1,103 @@
+{
+ "schema": "rasmusquant.project/1",
+ "name": "Market Particle Filter",
+ "slug": "market-particle-filter",
+ "package": "marketpf",
+ "version": "1.0.0",
+ "model_version": "mpf-1.0.0",
+ "category": "research_tools",
+ "summary": "Nonlinear Bayesian state-estimation laboratory for financial markets: sequential Monte Carlo from scratch, Kalman-family comparisons, timestamped multi-channel data, probabilistic fair value and demand nowcasting, eight research experiments.",
+ "repository": "https://github.com/RasmusCodes/market-particle-filter",
+ "homepage": "https://rasmuscodes.github.io/projects/market-particle-filter/",
+ "license": "MIT",
+ "languages": [
+  "Python",
+  "JavaScript"
+ ],
+ "entry_points": {
+  "cli": "python -m marketpf",
+  "api": "python -m marketpf serve",
+  "terminal": "web/index.html"
+ },
+ "outputs": {
+  "experiment_results": "results/experiments/<ID>/result.json",
+  "experiment_index": "results/index.json",
+  "quant_terminal_index": "results/rts_experiments.json",
+  "qros_manifests": "results/experiments/<ID>/qros-run.json",
+  "web_bundle": "web/data/manifest.json"
+ },
+ "schemas": [
+  "schemas/experiment-result.schema.json",
+  "schemas/observation.schema.json",
+  "schemas/project.schema.json"
+ ],
+ "data_classes": [
+  "synthetic",
+  "historical",
+  "backtest",
+  "live"
+ ],
+ "experiments": [
+  {
+   "id": "E1-particles",
+   "title": "How many particles are necessary?",
+   "data_class": "synthetic",
+   "run_id": "E1-particles-20261129T160628-5a23fc"
+  },
+  {
+   "id": "E2-resampling",
+   "title": "When does resampling cause information loss?",
+   "data_class": "synthetic",
+   "run_id": "E2-resampling-20261129T161117-d1bc54"
+  },
+  {
+   "id": "E3-outliers",
+   "title": "How robust is the filter to outliers?",
+   "data_class": "synthetic",
+   "run_id": "E3-outliers-20261129T161320-71849e"
+  },
+  {
+   "id": "E4-nonlinear",
+   "title": "When do nonlinear models outperform Kalman filters?",
+   "data_class": "synthetic",
+   "run_id": "E4-nonlinear-20261130T143702-f4ea89"
+  },
+  {
+   "id": "E5-fusion",
+   "title": "Can multiple noisy observations improve fair-value estimates? (synthetic)",
+   "data_class": "synthetic",
+   "run_id": "E5-fusion-20261129T161726-0a3a0a"
+  },
+  {
+   "id": "E6-volatility",
+   "title": "Latent volatility of the US stock market",
+   "data_class": "historical",
+   "run_id": "E6-volatility-20261129T161858-f754c5"
+  },
+  {
+   "id": "E7-fairvalue",
+   "title": "Probabilistic fair value on 53 large caps",
+   "data_class": "historical",
+   "run_id": "E7-fairvalue-20261201T010924-24a17b"
+  },
+  {
+   "id": "E8-demand",
+   "title": "Demand strength of hardware and semiconductor makers",
+   "data_class": "historical",
+   "run_id": "E8-demand-20261130T144412-4fb768"
+  },
+  {
+   "id": "E9-credit",
+   "title": "Latent credit risk: Wolfspeed before its 2025 Chapter 11",
+   "data_class": "historical",
+   "run_id": "E9-credit-20261130T065959-abfbb8"
+  }
+ ],
+ "companies": [
+  "NVDA",
+  "NFLX",
+  "AAOI",
+  "MSFT"
+ ],
+ "generated_at": "2026-12-01T06:03:08Z"
+}

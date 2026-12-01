@@ -1,0 +1,11 @@
+model,regime,mean_logscore,mean_qlike
+SV-Gaussian PF,high-vol days (top 20% GARCH variance),2.5892519,1.5330117
+SV-Gaussian PF,other test days,3.422078,1.6288252
+SV-t PF,high-vol days (top 20% GARCH variance),2.5728948,1.6100813
+SV-t PF,other test days,3.4278652,1.6285457
+QML Kalman,high-vol days (top 20% GARCH variance),2.448998,2.0101886
+QML Kalman,other test days,3.4045099,1.6680579
+"GARCH(1,1)",high-vol days (top 20% GARCH variance),2.5908104,1.5042618
+"GARCH(1,1)",other test days,3.3992735,1.6100363
+EWMA 0.94,high-vol days (top 20% GARCH variance),2.573549,1.5387845
+EWMA 0.94,other test days,3.385553,1.6374772

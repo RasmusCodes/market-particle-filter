@@ -1,0 +1,44 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "market-particle-filter",
+ "experiment": {
+  "name": "E2-resampling When does resampling cause information loss?",
+  "family": "E2",
+  "tags": [
+   "smc",
+   "resampling",
+   "degeneracy"
+  ],
+  "notes": "When does resampling help, when does it only add noise, and what does it do to the particles' past?"
+ },
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "params": {
+  "quick": false,
+  "seed": 20261127,
+  "N_schedules": 500,
+  "T": 200,
+  "schemes": [
+   "multinomial",
+   "residual",
+   "stratified",
+   "systematic"
+  ]
+ },
+ "data": [],
+ "results": {
+  "metrics": {
+   "lowinfo_always": 0.0622085443,
+   "lowinfo_adaptive": 0.0612354166,
+   "highinfo_never": 26.2929055946,
+   "delay40_rel_rmse": 0.2746887773
+  }
+ },
+ "seed": 20261127,
+ "started_at": "2026-11-29T16:11:17Z",
+ "finished_at": "2026-11-29T16:13:20Z"
+}

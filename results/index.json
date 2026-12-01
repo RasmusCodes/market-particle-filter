@@ -1,0 +1,203 @@
+{
+ "schema": "marketpf.index/1",
+ "generated_at": "2026-12-01T06:03:08Z",
+ "model_version": "mpf-1.0.0",
+ "experiments": [
+  {
+   "id": "E1-particles",
+   "title": "How many particles are necessary?",
+   "data_class": "synthetic",
+   "question": "How does particle-filter accuracy scale with the number of particles, the series length and the informativeness of the observations?",
+   "answer": "Particle error of the filtered mean falls like N^-0.52 (theory: -0.5). In the local-level model (T=200) N=1,000 leaves an error of 4.6% of the posterior sd and a log-likelihood sd of 0.56. The N needed for a log-likelihood sd of at most 1 grows with the series length (T=50: 300, T=200: 1,000, T=800: 3,000). How informative each observation is matters most: the N needed for a 5% mean error is 1,000 when observations are noisy (KL 0.22 nats per step) and 30,000 when observation noise is 1/30 of the state noise (KL 3.49 nats). For the same 5% accuracy the stochastic-volatility model needs 1,000 particles and the bimodal UNGM 10,000.",
+   "metrics": {
+    "slope": -0.5201324443,
+    "rel_rmse_T200_N1000": 0.0460430141,
+    "loglik_sd_T200_N1000": 0.5639785402,
+    "T_ratio_needed": 3.3333333333
+   },
+   "run_id": "E1-particles-20261129T160628-5a23fc",
+   "model_version": "mpf-1.0.0",
+   "config_hash": "0cdbbdd21879a92b",
+   "started_at": "2026-11-29T16:06:28Z",
+   "finished_at": "2026-11-29T16:11:17Z",
+   "runtime_seconds": 289.38,
+   "quick": false,
+   "result": "results/experiments/E1-particles/result.json"
+  },
+  {
+   "id": "E2-resampling",
+   "title": "When does resampling cause information loss?",
+   "data_class": "synthetic",
+   "question": "When does resampling help, when does it only add noise, and what does it do to the particles' past?",
+   "answer": "Resampling destroys information whenever the weights were not degenerate. With uniform weights, multinomial resampling adds 0.97x the variance of an iid sample while systematic adds 0.00x. With noisy observations (weights nearly equal) resampling every step gives a filter error of 0.062 posterior sds against 0.061 for resampling only when ESS < N/2; with precise observations never resampling collapses (error 26.29 vs 0.127). The loss that adaptive schedules cannot avoid is path diversity: a precise channel delayed by 40 steps is filtered with error 0.275 posterior sds against 0.046 without delay, because the particles' ancestors at that lag have coalesced.",
+   "metrics": {
+    "lowinfo_always": 0.0622085443,
+    "lowinfo_adaptive": 0.0612354166,
+    "highinfo_never": 26.2929055946,
+    "delay40_rel_rmse": 0.2746887773
+   },
+   "run_id": "E2-resampling-20261129T161117-d1bc54",
+   "model_version": "mpf-1.0.0",
+   "config_hash": "25a56f4140851cd2",
+   "started_at": "2026-11-29T16:11:17Z",
+   "finished_at": "2026-11-29T16:13:20Z",
+   "runtime_seconds": 122.24,
+   "quick": false,
+   "result": "results/experiments/E2-resampling/result.json"
+  },
+  {
+   "id": "E3-outliers",
+   "title": "How robust is the filter to outliers?",
+   "data_class": "synthetic",
+   "question": "What do isolated outliers and persistent contradictory observations do to Gaussian and heavy-tailed filters?",
+   "answer": "Robustness comes from the likelihood, not from the particles. With 2% outliers of 10 noise-sds the Kalman filter's RMSE is 0.0616 and the Gaussian particle filter's 0.0555, against 0.0428 for a Student-t likelihood and 0.0408 for an explicit outlier mixture; at 50 sds the Gaussian filters' error is 0.2388 while the heavy-tailed ones stay at 0.0405. Where the Gaussian particle filter beats the exact Gaussian (Kalman) answer, that is Monte Carlo failure, not robustness: its weights collapse onto the few particles nearest the outlier (ESS below 1% of N on 2.9% of steps at 50 sds, against 0.0% for the Student-t filter), which happen to be less extreme than the exact posterior. The Student-t model costs +3.1% RMSE when there are no outliers. A persistent contradictory burst is different: every model eventually follows a feed that stays wrong (burst RMSE KF 0.1151, Student-t 0.1125); heavy tails delay that, they cannot prevent it.",
+   "metrics": {
+    "rmse_k10_kf": 0.0615758697,
+    "rmse_k10_t": 0.0428403896,
+    "rmse_k50_kf": 0.2388168609,
+    "rmse_k50_t": 0.0405280039,
+    "clean_cost_t": 0.0310296594
+   },
+   "run_id": "E3-outliers-20261129T161320-71849e",
+   "model_version": "mpf-1.0.0",
+   "config_hash": "37c5adc18259e45a",
+   "started_at": "2026-11-29T16:13:20Z",
+   "finished_at": "2026-11-29T16:15:56Z",
+   "runtime_seconds": 155.66,
+   "quick": false,
+   "result": "results/experiments/E3-outliers/result.json"
+  },
+  {
+   "id": "E4-nonlinear",
+   "title": "When do nonlinear models outperform Kalman filters?",
+   "data_class": "synthetic",
+   "question": "As nonlinearity, tail weight, jump intensity and volatility-of-volatility grow, when does the particle filter beat the Kalman filter and its extended/unscented variants?",
+   "answer": "Ratios of pooled RMSE, Kalman-type / particle filter (above 1 the particle filter is more accurate), with paired t-statistics over 20 datasets. Bimodal UNGM: EKF 4.5x, UKF 1.7x. Heavy-tailed noise: 1.00x at nu=30 rising to 1.26x at nu=2.5. Jumps: 1.06x at 0.5% per step, 1.19x at 10%. Stochastic volatility: the log-r^2 Kalman filter 1.05x-1.15x. Strong but smooth nonlinearity is the exception: at kappa=2 the EKF is 1.30x, but the UKF's point estimate is 0.82x the particle filter's error (t = -0.99, particle filter better in 7 of 20 datasets: not significant); the posterior there is bimodal and the UKF commits to the mode the dynamics favour. For the whole predictive distribution the particle filter is far better (0.64 nats per step in log score).",
+   "metrics": {
+    "ukf_ratio_kappa2": 0.8208996948,
+    "kf_ratio_nu25": 1.2570749143,
+    "kf_ratio_jump10": 1.1907579374,
+    "ekf_ratio_ungm": 4.4676494934
+   },
+   "run_id": "E4-nonlinear-20261130T143702-f4ea89",
+   "model_version": "mpf-1.0.0",
+   "config_hash": "e922de77257d9709",
+   "started_at": "2026-11-30T14:37:02Z",
+   "finished_at": "2026-11-30T14:40:46Z",
+   "runtime_seconds": 224.14,
+   "quick": false,
+   "result": "results/experiments/E4-nonlinear/result.json"
+  },
+  {
+   "id": "E5-fusion",
+   "title": "Can multiple noisy observations improve fair-value estimates? (synthetic)",
+   "data_class": "synthetic",
+   "question": "When the true fair value is known, how much do analyst targets and fundamental anchors add to what the price says, and how does fusion fail when channel errors are persistent, correlated or biased?",
+   "answer": "Yes, in a world where the assumptions hold. Price alone pins fair value down to an RMSE of 0.079 (log points); adding targets and fundamental anchors cuts it to 0.047 (-40%) with 90% intervals that still cover 90%. Each extra independent quarterly anchor helps less than the last (RMSE for K = 0, 1, 2, 4, 8: 0.084 / 0.079 / 0.079 / 0.071 / 0.067), far from the 1/sqrt(K) of independent replicates, because weekly prices already carry most of the information and anchors arrive quarterly. Two ways it goes wrong: ignoring the persistence of analyst errors barely changes the error (0.056) but makes the filter overconfident (coverage 58%); with anchor errors correlated at 0.9, a filter assuming independence covers 80% instead of 90%. A channel with a misjudged bias moves the whole posterior.",
+   "metrics": {
+    "rmse_price_only": 0.0794836568,
+    "rmse_all": 0.0474328128,
+    "coverage_all": 0.8987854251,
+    "coverage_naive_target": 0.5788967611,
+    "coverage_rho09_naive": 0.8025303644
+   },
+   "run_id": "E5-fusion-20261129T161726-0a3a0a",
+   "model_version": "mpf-1.0.0",
+   "config_hash": "43f0f4a9a8607836",
+   "started_at": "2026-11-29T16:17:26Z",
+   "finished_at": "2026-11-29T16:18:58Z",
+   "runtime_seconds": 92.27,
+   "quick": false,
+   "result": "results/experiments/E5-fusion/result.json"
+  },
+  {
+   "id": "E6-volatility",
+   "title": "Latent volatility of the US stock market",
+   "data_class": "historical",
+   "question": "Does a stochastic-volatility particle filter forecast daily US market risk better than its Kalman approximation, GARCH(1,1) and EWMA, out of sample?",
+   "answer": "Out of sample (2005-2026, 5,470 days) the best one-day density forecast (log score) is SV-t PF, the best variance forecast (QLIKE) is GARCH(1,1). Log scores, nats/day: SV-Gaussian PF 3.2555 (better than GARCH, DM p = 0.000), SV-t PF 3.2569 (better than GARCH, DM p = 0.002), GARCH(1,1) 3.2376, EWMA 3.2232, log-r^2 Kalman 3.2134 (worse than GARCH, DM p = 0.002). QLIKE: GARCH 1.589, SV-Gaussian 1.610, SV-t 1.625. So the latent-volatility filters describe the whole return distribution better than GARCH but GARCH's variance point forecast is better; the weakest latent-state filter is QML Kalman. Estimated Student-t nu = 9.3; the heavy-tailed SV improves on the Gaussian SV out of sample.",
+   "metrics": {
+    "logscore_sv": 3.2555127938,
+    "logscore_svt": 3.2568711194,
+    "logscore_garch": 3.2375808546,
+    "qlike_garch": 1.5888813887,
+    "qlike_sv": 1.6096625091,
+    "logscore_qml": 3.2134075414
+   },
+   "run_id": "E6-volatility-20261129T161858-f754c5",
+   "model_version": "mpf-1.0.0",
+   "config_hash": "183e4076d542bbe8",
+   "started_at": "2026-11-29T16:18:58Z",
+   "finished_at": "2026-11-29T16:31:17Z",
+   "runtime_seconds": 738.72,
+   "quick": false,
+   "result": "results/experiments/E6-volatility/result.json"
+  },
+  {
+   "id": "E7-fairvalue",
+   "title": "Probabilistic fair value on 53 large caps",
+   "data_class": "historical",
+   "question": "On real data, do analyst targets and fundamental anchors improve the fair-value posterior's forecasts of future prices, and does the estimated value gap predict returns out of sample?",
+   "answer": "Fitted on 2008-2015, the model says mispricing has a half-life of 45 weeks. Out of sample (2019-2026, 53 companies) adding channels improves the model's own 13-week price forecasts: CRPS 0.0893 with price only, 0.0863 with targets and anchors (DM t -9.33, p 0.000; 52 weeks: 0.2027 vs 0.1900, p 0.000). As in the simulations of E5, that gain depends on modelling the anchors' persistent error: treated as white noise the same channels no longer improve on price alone (p 0.16). The heavy-tailed particle-filter version, run with the Gaussian fit's scales, forecasts worse than price alone (DM t +9.3): scales estimated for Gaussian errors do not carry over to Student-t errors. But no variant beats a random walk (0.0806 at 13 weeks; all channels worse, DM p 0.000): the mean reversion toward fair value that the 2008-2015 fit implies did not happen. 90% intervals cover 91% at 13 weeks but 82% at 52 (random walk 89%). The value gap does not rank future returns (13-week rank IC -0.038, Newey-West t -1.04); its quintile spread earned -8.3% a year after costs.",
+   "metrics": {
+    "crps13_all": 0.0863329532,
+    "crps13_rw": 0.0805649592,
+    "dm_p13_all": 2.1e-09,
+    "ic13_gap": -0.0382754603,
+    "ic13_gap_t": -1.0425977853,
+    "half_life_weeks": 44.6309007236
+   },
+   "run_id": "E7-fairvalue-20261201T010924-24a17b",
+   "model_version": "mpf-1.0.0",
+   "config_hash": "8026f11475f656e2",
+   "started_at": "2026-12-01T01:09:24Z",
+   "finished_at": "2026-12-01T01:17:21Z",
+   "runtime_seconds": 477.33,
+   "quick": false,
+   "result": "results/experiments/E7-fairvalue/result.json"
+  },
+  {
+   "id": "E8-demand",
+   "title": "Demand strength of hardware and semiconductor makers",
+   "data_class": "historical",
+   "question": "Does fusing industry production, peers' results, analyst revisions, Wikipedia attention and stock returns into a latent demand state nowcast reported revenue growth better than history alone?",
+   "answer": "Out of sample (releases 2019-2026, 1197 firm-quarters), the all-channel Kalman nowcast of year-on-year revenue growth has RMSE 19.5 pp against 19.7 pp for a history-only AR(1) (DM p = 0.679) and 20.5 pp for the random walk; revenue-only state-space 20.0 pp. The most useful single extra channel is 'peers' (19.9 pp). Heavy-tailed particle filter, all channels: 18.7 pp; 80% intervals cover 81% (Kalman) and 80% (particle). With the revenue channel alone both filters target the same posterior, so their difference is pure particle approximation error: the particle nowcasts differ from the exact Kalman ones by 8.7 pp (RMS) and score 19.1 pp against 20.0 pp. The error is large because a quarterly figure is a 13-week average published up to 16 weeks late, evaluated on states up to 28 weeks back where the particles' ancestry has collapsed (E2); that it lowered the RMSE in this sample is luck, not a property of the method. No configuration beats the history-only AR(1) at the 5% level (best p = 0.12).",
+   "metrics": {
+    "rmse_all_kalman": 19.5448597876,
+    "rmse_ar1": 19.6746073724,
+    "rmse_rw": 20.4854850839,
+    "dm_p_all_vs_ar1": 0.6791401877,
+    "rmse_all_pf": 18.687932042
+   },
+   "run_id": "E8-demand-20261130T144412-4fb768",
+   "model_version": "mpf-1.0.0",
+   "config_hash": "58ba7c7fcad8eacd",
+   "started_at": "2026-11-30T14:44:12Z",
+   "finished_at": "2026-11-30T14:47:15Z",
+   "runtime_seconds": 183.4,
+   "quick": false,
+   "result": "results/experiments/E8-demand/result.json"
+  },
+  {
+   "id": "E9-credit",
+   "title": "Latent credit risk: Wolfspeed before its 2025 Chapter 11",
+   "data_class": "historical",
+   "question": "What does a Merton particle filter with trading noise say about a real issuer's default probability, week by week, as its equity collapses?",
+   "answer": "Asset volatility estimated from 2018-2021 equity values alone by the particle likelihood: sigma_A = 0.50 with trading noise 0.020. The filtered one-year default probability (posterior median) was 0.0% at the end of 2021 and first exceeded 5% in the week of 2024-02-02, 20% in 2024-08-02 and 50% in 2025-01-10. In that week the 90% posterior band was 57% to 58% and the deterministic inversion gave 58%. The last weekly value of the old shares (2025-09-26) is 90%. The company filed a prepackaged Chapter 11 at the end of June 2025. One firm chosen because it failed: an illustration of the method, not a test of default prediction.",
+   "metrics": {
+    "sigma_A": 0.5,
+    "delta": 0.02,
+    "pd_median_2021_end": 0.0,
+    "last_pd_median": 0.898949695
+   },
+   "run_id": "E9-credit-20261130T065959-abfbb8",
+   "model_version": "mpf-1.0.0",
+   "config_hash": "07a142f979ddf4a6",
+   "started_at": "2026-11-30T06:59:59Z",
+   "finished_at": "2026-11-30T07:00:26Z",
+   "runtime_seconds": 27.3,
+   "quick": false,
+   "result": "results/experiments/E9-credit/result.json"
+  }
+ ]
+}

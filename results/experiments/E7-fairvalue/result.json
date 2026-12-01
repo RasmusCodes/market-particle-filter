@@ -1,0 +1,817 @@
+{
+ "schema": "marketpf.experiment-result/1",
+ "experiment_id": "E7-fairvalue",
+ "run_id": "E7-fairvalue-20261201T010924-24a17b",
+ "title": "Probabilistic fair value on 53 large caps",
+ "question": "On real data, do analyst targets and fundamental anchors improve the fair-value posterior's forecasts of future prices, and does the estimated value gap predict returns out of sample?",
+ "method": "weekly point-in-time panel 2003-2026 (Compustat, I/B/E/S); pooled Gaussian MLE on 2008-2015; Kalman and heavy-tailed particle filters; test 2019-2026: CRPS/log score/coverage vs random walk with DM tests, rank ICs and quintile spreads after costs",
+ "expectation": "Calibrated intervals are achievable; beating a random walk on price forecasts or finding a robust value-gap return premium is unlikely.",
+ "data_class": "historical",
+ "tags": [
+  "fair-value",
+  "real-data",
+  "out-of-sample",
+  "kalman",
+  "smc"
+ ],
+ "model_version": "mpf-1.0.0",
+ "package_version": "1.0.0",
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "config": {
+  "quick": false,
+  "seed": 20261127,
+  "train": [
+   "2008-01-01",
+   "2015-12-31"
+  ],
+  "test_start": "2019-01-01",
+  "companies": 53,
+  "fit": {
+   "loglik": 41643.1864533193,
+   "iterations": 900,
+   "converged": false,
+   "n_series": 51,
+   "source_run": "E7-fairvalue-20261129T163117-0eb879",
+   "cached": true,
+   "cache_key": "d4fc52721269b12e6f7b"
+  },
+  "params": {
+   "g": 0.0016014555,
+   "sigma_v": 0.0138475688,
+   "innovations": "gaussian",
+   "nu_v": 5.0,
+   "jump_prob": 0.0,
+   "jump_sd": 0.12,
+   "phi": 0.9845893224,
+   "sigma_m": 0.0430443435,
+   "price_family": "gaussian",
+   "nu_m": 5.0,
+   "target_bias": -0.1325214245,
+   "psi": 0.9981424152,
+   "sigma_u": 0.0261763352,
+   "target_scale": 0.0046028666,
+   "target_family": "gaussian",
+   "anchor_bias": {
+    "sales": 0.0088522246,
+    "earnings": -0.0039128221
+   },
+   "anchor_scale": {
+    "sales": 0.0125609286,
+    "earnings": 0.4800354664
+   },
+   "anchor_family": "student_t",
+   "nu_anchor": 4.0,
+   "psi_a": 0.9983452962,
+   "sigma_a": 0.0173889655,
+   "v0_sd": 0.3
+  },
+  "half_life_weeks": 44.6309007236
+ },
+ "config_hash": "8026f11475f656e2",
+ "started_at": "2026-12-01T01:09:24Z",
+ "finished_at": "2026-12-01T01:17:21Z",
+ "runtime_seconds": 477.33,
+ "data_provenance": [
+  {
+   "dataset": "prices",
+   "source": "WRDS (Compustat secd/fundq, I/B/E/S ptgsumu)",
+   "license": "licensed",
+   "timestamp_basis": "exchange_close / compustat_rdq / ibes_statpers",
+   "path": "data/obs/prices.parquet",
+   "sha256": "fedc4956283ec05cfba2d4e41fffb26f9f8f0e4ce7427f6f65a3d99553b0784b"
+  },
+  {
+   "dataset": "fundamentals",
+   "source": "WRDS (Compustat secd/fundq, I/B/E/S ptgsumu)",
+   "license": "licensed",
+   "timestamp_basis": "exchange_close / compustat_rdq / ibes_statpers",
+   "path": "data/obs/fundamentals.parquet",
+   "sha256": "1512ca29557cd77198d29c21803312bc078b68d1033163c3a34fcb45c5dc2298"
+  },
+  {
+   "dataset": "analyst_targets",
+   "source": "WRDS (Compustat secd/fundq, I/B/E/S ptgsumu)",
+   "license": "licensed",
+   "timestamp_basis": "exchange_close / compustat_rdq / ibes_statpers",
+   "path": "data/obs/analyst_targets.parquet",
+   "sha256": "e81c230c8b10db2cb28c40ecf27c7fd7b46b18c61440d4c8bbd50a758687bcf4"
+  }
+ ],
+ "answer": {
+  "text": "Fitted on 2008-2015, the model says mispricing has a half-life of 45 weeks. Out of sample (2019-2026, 53 companies) adding channels improves the model's own 13-week price forecasts: CRPS 0.0893 with price only, 0.0863 with targets and anchors (DM t -9.33, p 0.000; 52 weeks: 0.2027 vs 0.1900, p 0.000). As in the simulations of E5, that gain depends on modelling the anchors' persistent error: treated as white noise the same channels no longer improve on price alone (p 0.16). The heavy-tailed particle-filter version, run with the Gaussian fit's scales, forecasts worse than price alone (DM t +9.3): scales estimated for Gaussian errors do not carry over to Student-t errors. But no variant beats a random walk (0.0806 at 13 weeks; all channels worse, DM p 0.000): the mean reversion toward fair value that the 2008-2015 fit implies did not happen. 90% intervals cover 91% at 13 weeks but 82% at 52 (random walk 89%). The value gap does not rank future returns (13-week rank IC -0.038, Newey-West t -1.04); its quintile spread earned -8.3% a year after costs.",
+  "metrics": {
+   "crps13_all": 0.0863329532,
+   "crps13_rw": 0.0805649592,
+   "dm_p13_all": 2.1e-09,
+   "ic13_gap": -0.0382754603,
+   "ic13_gap_t": -1.0425977853,
+   "half_life_weeks": 44.6309007236
+  }
+ },
+ "summary": {
+  "forecast_scores": [
+   {
+    "variant": "all channels",
+    "h": 4,
+    "n": 21246,
+    "crps": 0.0477127781,
+    "logscore": 0.9515914301,
+    "coverage90": 0.920032006,
+    "rmse": 0.0932207713,
+    "crps_diff_vs_rw": 0.0018097363,
+    "dm_t": 7.0861479436,
+    "p_value": 0.0,
+    "n_dates": 409.0
+   },
+   {
+    "variant": "all channels",
+    "h": 13,
+    "n": 20769,
+    "crps": 0.0863329532,
+    "logscore": 0.3490462901,
+    "coverage90": 0.9095767731,
+    "rmse": 0.1687932374,
+    "crps_diff_vs_rw": 0.0057629048,
+    "dm_t": 6.1322529505,
+    "p_value": 2.1e-09,
+    "n_dates": 400.0
+   },
+   {
+    "variant": "all channels",
+    "h": 26,
+    "n": 20080,
+    "crps": 0.1261745086,
+    "logscore": -0.0448765121,
+    "coverage90": 0.8810258964,
+    "rmse": 0.2431260906,
+    "crps_diff_vs_rw": 0.0129601052,
+    "dm_t": 6.7108578276,
+    "p_value": 1e-10,
+    "n_dates": 387.0
+   },
+   {
+    "variant": "all channels",
+    "h": 52,
+    "n": 18707,
+    "crps": 0.1900111498,
+    "logscore": -0.5329222053,
+    "coverage90": 0.8163788956,
+    "rmse": 0.3559780235,
+    "crps_diff_vs_rw": 0.0246803785,
+    "dm_t": 5.0713586395,
+    "p_value": 6.336e-07,
+    "n_dates": 361.0
+   },
+   {
+    "variant": "all channels (PF, heavy tails)",
+    "h": 4,
+    "n": 21246,
+    "crps": 0.0491129958,
+    "logscore": 0.9214939205,
+    "coverage90": 0.9116539584,
+    "rmse": 0.0956629882,
+    "crps_diff_vs_rw": 0.0032093282,
+    "dm_t": 9.4709156703,
+    "p_value": 0.0,
+    "n_dates": 409.0
+   },
+   {
+    "variant": "all channels (PF, heavy tails)",
+    "h": 13,
+    "n": 20769,
+    "crps": 0.0933524348,
+    "logscore": 0.247922029,
+    "coverage90": 0.8857913236,
+    "rmse": 0.1814942293,
+    "crps_diff_vs_rw": 0.0127812485,
+    "dm_t": 9.3227646391,
+    "p_value": 0.0,
+    "n_dates": 400.0
+   },
+   {
+    "variant": "all channels (PF, heavy tails)",
+    "h": 26,
+    "n": 20080,
+    "crps": 0.1422234699,
+    "logscore": -0.2487181792,
+    "coverage90": 0.8450199203,
+    "rmse": 0.272548298,
+    "crps_diff_vs_rw": 0.0290023471,
+    "dm_t": 9.1726464191,
+    "p_value": 0.0,
+    "n_dates": 387.0
+   },
+   {
+    "variant": "all channels (PF, heavy tails)",
+    "h": 52,
+    "n": 18707,
+    "crps": 0.2211685064,
+    "logscore": -0.931927375,
+    "coverage90": 0.7704602555,
+    "rmse": 0.4133266266,
+    "crps_diff_vs_rw": 0.0558295184,
+    "dm_t": 7.4505785051,
+    "p_value": 0.0,
+    "n_dates": 361.0
+   },
+   {
+    "variant": "all channels, anchor errors assumed white",
+    "h": 4,
+    "n": 21246,
+    "crps": 0.0481179561,
+    "logscore": 0.9400674826,
+    "coverage90": 0.9177256895,
+    "rmse": 0.0941529049,
+    "crps_diff_vs_rw": 0.0022164644,
+    "dm_t": 7.9797640124,
+    "p_value": 0.0,
+    "n_dates": 409.0
+   },
+   {
+    "variant": "all channels, anchor errors assumed white",
+    "h": 13,
+    "n": 20769,
+    "crps": 0.0883147551,
+    "logscore": 0.3088688797,
+    "coverage90": 0.9002840772,
+    "rmse": 0.1737056594,
+    "crps_diff_vs_rw": 0.0077518426,
+    "dm_t": 7.0161806182,
+    "p_value": 0.0,
+    "n_dates": 400.0
+   },
+   {
+    "variant": "all channels, anchor errors assumed white",
+    "h": 26,
+    "n": 20080,
+    "crps": 0.1305073587,
+    "logscore": -0.1259218388,
+    "coverage90": 0.8631474104,
+    "rmse": 0.253887108,
+    "crps_diff_vs_rw": 0.0173149283,
+    "dm_t": 6.5241726136,
+    "p_value": 2e-10,
+    "n_dates": 387.0
+   },
+   {
+    "variant": "all channels, anchor errors assumed white",
+    "h": 52,
+    "n": 18707,
+    "crps": 0.1962706904,
+    "logscore": -0.6816201481,
+    "coverage90": 0.8022665312,
+    "rmse": 0.3725510691,
+    "crps_diff_vs_rw": 0.0310028881,
+    "dm_t": 4.4275270406,
+    "p_value": 1.26572e-05,
+    "n_dates": 361.0
+   },
+   {
+    "variant": "price + anchors",
+    "h": 4,
+    "n": 21246,
+    "crps": 0.0479712178,
+    "logscore": 0.9464853411,
+    "coverage90": 0.9184317048,
+    "rmse": 0.0936584119,
+    "crps_diff_vs_rw": 0.0020679131,
+    "dm_t": 7.5128647482,
+    "p_value": 0.0,
+    "n_dates": 409.0
+   },
+   {
+    "variant": "price + anchors",
+    "h": 13,
+    "n": 20769,
+    "crps": 0.0876485075,
+    "logscore": 0.3322319464,
+    "coverage90": 0.9055322837,
+    "rmse": 0.1711528915,
+    "crps_diff_vs_rw": 0.0070778984,
+    "dm_t": 6.8747821353,
+    "p_value": 0.0,
+    "n_dates": 400.0
+   },
+   {
+    "variant": "price + anchors",
+    "h": 26,
+    "n": 20080,
+    "crps": 0.1292043212,
+    "logscore": -0.0752631939,
+    "coverage90": 0.8754482072,
+    "rmse": 0.2484182694,
+    "crps_diff_vs_rw": 0.0159919613,
+    "dm_t": 7.1901040325,
+    "p_value": 0.0,
+    "n_dates": 387.0
+   },
+   {
+    "variant": "price + anchors",
+    "h": 52,
+    "n": 18707,
+    "crps": 0.1955625129,
+    "logscore": -0.5825177862,
+    "coverage90": 0.8088416101,
+    "rmse": 0.3658693428,
+    "crps_diff_vs_rw": 0.0302390402,
+    "dm_t": 5.1650553347,
+    "p_value": 3.988e-07,
+    "n_dates": 361.0
+   },
+   {
+    "variant": "price + targets",
+    "h": 4,
+    "n": 21246,
+    "crps": 0.0478822974,
+    "logscore": 0.9492114689,
+    "coverage90": 0.9190906524,
+    "rmse": 0.0934324121,
+    "crps_diff_vs_rw": 0.0019790089,
+    "dm_t": 7.5891370833,
+    "p_value": 0.0,
+    "n_dates": 409.0
+   },
+   {
+    "variant": "price + targets",
+    "h": 13,
+    "n": 20769,
+    "crps": 0.0871501758,
+    "logscore": 0.3430021071,
+    "coverage90": 0.9086619481,
+    "rmse": 0.1697454715,
+    "crps_diff_vs_rw": 0.0065796732,
+    "dm_t": 6.8374228317,
+    "p_value": 0.0,
+    "n_dates": 400.0
+   },
+   {
+    "variant": "price + targets",
+    "h": 26,
+    "n": 20080,
+    "crps": 0.1279725791,
+    "logscore": -0.0549150944,
+    "coverage90": 0.8809760956,
+    "rmse": 0.2453626771,
+    "crps_diff_vs_rw": 0.0147531438,
+    "dm_t": 7.8623771903,
+    "p_value": 0.0,
+    "n_dates": 387.0
+   },
+   {
+    "variant": "price + targets",
+    "h": 52,
+    "n": 18707,
+    "crps": 0.1936578315,
+    "logscore": -0.5496060124,
+    "coverage90": 0.81605816,
+    "rmse": 0.3612552792,
+    "crps_diff_vs_rw": 0.0283071656,
+    "dm_t": 6.4282487342,
+    "p_value": 4e-10,
+    "n_dates": 361.0
+   },
+   {
+    "variant": "price only",
+    "h": 4,
+    "n": 21246,
+    "crps": 0.0483123337,
+    "logscore": 0.9410174481,
+    "coverage90": 0.9176786219,
+    "rmse": 0.0941351984,
+    "crps_diff_vs_rw": 0.0024086155,
+    "dm_t": 8.28270109,
+    "p_value": 0.0,
+    "n_dates": 409.0
+   },
+   {
+    "variant": "price only",
+    "h": 13,
+    "n": 20769,
+    "crps": 0.0892922242,
+    "logscore": 0.3164659328,
+    "coverage90": 0.9027396601,
+    "rmse": 0.1734854656,
+    "crps_diff_vs_rw": 0.0087206675,
+    "dm_t": 7.9450896723,
+    "p_value": 0.0,
+    "n_dates": 400.0
+   },
+   {
+    "variant": "price only",
+    "h": 26,
+    "n": 20080,
+    "crps": 0.1328309503,
+    "logscore": -0.1028611697,
+    "coverage90": 0.8700199203,
+    "rmse": 0.2538061646,
+    "crps_diff_vs_rw": 0.0196128692,
+    "dm_t": 8.769587341,
+    "p_value": 0.0,
+    "n_dates": 387.0
+   },
+   {
+    "variant": "price only",
+    "h": 52,
+    "n": 18707,
+    "crps": 0.2027416576,
+    "logscore": -0.6286427871,
+    "coverage90": 0.8028545464,
+    "rmse": 0.3773870907,
+    "crps_diff_vs_rw": 0.0373965808,
+    "dm_t": 6.8781704928,
+    "p_value": 0.0,
+    "n_dates": 361.0
+   },
+   {
+    "variant": "random walk",
+    "h": 4,
+    "n": 21246,
+    "crps": 0.0459025002,
+    "logscore": 1.0310633538,
+    "coverage90": 0.8949919985,
+    "rmse": 0.0920846269,
+    "crps_diff_vs_rw": null,
+    "dm_t": null,
+    "p_value": null,
+    "n_dates": null
+   },
+   {
+    "variant": "random walk",
+    "h": 13,
+    "n": 20769,
+    "crps": 0.0805649592,
+    "logscore": 0.4959992279,
+    "coverage90": 0.902595214,
+    "rmse": 0.1619286396,
+    "crps_diff_vs_rw": null,
+    "dm_t": null,
+    "p_value": null,
+    "n_dates": null
+   },
+   {
+    "variant": "random walk",
+    "h": 26,
+    "n": 20080,
+    "crps": 0.1132158574,
+    "logscore": 0.1829149708,
+    "coverage90": 0.9019422311,
+    "rmse": 0.2257279416,
+    "crps_diff_vs_rw": null,
+    "dm_t": null,
+    "p_value": null,
+    "n_dates": null
+   },
+   {
+    "variant": "random walk",
+    "h": 52,
+    "n": 18707,
+    "crps": 0.1653448481,
+    "logscore": -0.17385957,
+    "coverage90": 0.8878494681,
+    "rmse": 0.3223660742,
+    "crps_diff_vs_rw": null,
+    "dm_t": null,
+    "p_value": null,
+    "n_dates": null
+   }
+  ],
+  "variants_vs_price_only": [
+   {
+    "variant": "price + targets",
+    "h": 4,
+    "crps_diff_vs_price_only": -0.0004296065,
+    "dm_t": -8.477030783,
+    "p_value": 0.0
+   },
+   {
+    "variant": "price + anchors",
+    "h": 4,
+    "crps_diff_vs_price_only": -0.0003407024,
+    "dm_t": -7.5405444094,
+    "p_value": 0.0
+   },
+   {
+    "variant": "all channels",
+    "h": 4,
+    "crps_diff_vs_price_only": -0.0005988792,
+    "dm_t": -9.1534881283,
+    "p_value": 0.0
+   },
+   {
+    "variant": "all channels, anchor errors assumed white",
+    "h": 4,
+    "crps_diff_vs_price_only": -0.000192151,
+    "dm_t": -1.496628962,
+    "p_value": 0.1352629794
+   },
+   {
+    "variant": "all channels (PF, heavy tails)",
+    "h": 4,
+    "crps_diff_vs_price_only": 0.0008007128,
+    "dm_t": 9.0845641972,
+    "p_value": 0.0
+   },
+   {
+    "variant": "random walk",
+    "h": 4,
+    "crps_diff_vs_price_only": -0.0024086155,
+    "dm_t": -8.28270109,
+    "p_value": 0.0
+   },
+   {
+    "variant": "price + targets",
+    "h": 13,
+    "crps_diff_vs_price_only": -0.0021409943,
+    "dm_t": -8.4351295875,
+    "p_value": 0.0
+   },
+   {
+    "variant": "price + anchors",
+    "h": 13,
+    "crps_diff_vs_price_only": -0.0016427692,
+    "dm_t": -7.474384949,
+    "p_value": 0.0
+   },
+   {
+    "variant": "all channels",
+    "h": 13,
+    "crps_diff_vs_price_only": -0.0029577627,
+    "dm_t": -9.3312431878,
+    "p_value": 0.0
+   },
+   {
+    "variant": "all channels, anchor errors assumed white",
+    "h": 13,
+    "crps_diff_vs_price_only": -0.0009688249,
+    "dm_t": -1.4206879252,
+    "p_value": 0.1561884866
+   },
+   {
+    "variant": "all channels (PF, heavy tails)",
+    "h": 13,
+    "crps_diff_vs_price_only": 0.0040605809,
+    "dm_t": 9.25971476,
+    "p_value": 0.0
+   },
+   {
+    "variant": "random walk",
+    "h": 13,
+    "crps_diff_vs_price_only": -0.0087206675,
+    "dm_t": -7.9450896723,
+    "p_value": 0.0
+   },
+   {
+    "variant": "price + targets",
+    "h": 26,
+    "crps_diff_vs_price_only": -0.0048597254,
+    "dm_t": -7.0145930145,
+    "p_value": 0.0
+   },
+   {
+    "variant": "price + anchors",
+    "h": 26,
+    "crps_diff_vs_price_only": -0.0036209079,
+    "dm_t": -7.3540841453,
+    "p_value": 0.0
+   },
+   {
+    "variant": "all channels",
+    "h": 26,
+    "crps_diff_vs_price_only": -0.006652764,
+    "dm_t": -9.2279435823,
+    "p_value": 0.0
+   },
+   {
+    "variant": "all channels, anchor errors assumed white",
+    "h": 26,
+    "crps_diff_vs_price_only": -0.002297941,
+    "dm_t": -1.2859655376,
+    "p_value": 0.1992259561
+   },
+   {
+    "variant": "all channels (PF, heavy tails)",
+    "h": 26,
+    "crps_diff_vs_price_only": 0.0093894779,
+    "dm_t": 8.3379775725,
+    "p_value": 0.0
+   },
+   {
+    "variant": "random walk",
+    "h": 26,
+    "crps_diff_vs_price_only": -0.0196128692,
+    "dm_t": -8.769587341,
+    "p_value": 0.0
+   },
+   {
+    "variant": "price + targets",
+    "h": 52,
+    "crps_diff_vs_price_only": -0.0090894152,
+    "dm_t": -5.6532266725,
+    "p_value": 3.21e-08
+   },
+   {
+    "variant": "price + anchors",
+    "h": 52,
+    "crps_diff_vs_price_only": -0.0071575406,
+    "dm_t": -4.8254797151,
+    "p_value": 2.0667e-06
+   },
+   {
+    "variant": "all channels",
+    "h": 52,
+    "crps_diff_vs_price_only": -0.0127162022,
+    "dm_t": -8.088852458,
+    "p_value": 0.0
+   },
+   {
+    "variant": "all channels, anchor errors assumed white",
+    "h": 52,
+    "crps_diff_vs_price_only": -0.0063936927,
+    "dm_t": -1.2937198314,
+    "p_value": 0.1965916286
+   },
+   {
+    "variant": "all channels (PF, heavy tails)",
+    "h": 52,
+    "crps_diff_vs_price_only": 0.0184329376,
+    "dm_t": 7.271513765,
+    "p_value": 0.0
+   },
+   {
+    "variant": "random walk",
+    "h": 52,
+    "crps_diff_vs_price_only": -0.0373965808,
+    "dm_t": -6.8781704928,
+    "p_value": 0.0
+   }
+  ],
+  "ic": [
+   {
+    "signal": "gap (Kalman, all channels)",
+    "h": 4,
+    "n_weeks": 409,
+    "mean_ic": -0.0261984474,
+    "nw_t": -1.2004550877,
+    "share_positive": 0.4449877751
+   },
+   {
+    "signal": "gap (Kalman, all channels)",
+    "h": 13,
+    "n_weeks": 400,
+    "mean_ic": -0.0382754603,
+    "nw_t": -1.0425977853,
+    "share_positive": 0.4225
+   },
+   {
+    "signal": "gap (Kalman, all channels)",
+    "h": 52,
+    "n_weeks": 361,
+    "mean_ic": -0.0744068024,
+    "nw_t": -1.2481348431,
+    "share_positive": 0.3905817175
+   },
+   {
+    "signal": "P(price < value) (PF)",
+    "h": 4,
+    "n_weeks": 409,
+    "mean_ic": -0.0401645593,
+    "nw_t": -1.869299072,
+    "share_positive": 0.413202934
+   },
+   {
+    "signal": "P(price < value) (PF)",
+    "h": 13,
+    "n_weeks": 400,
+    "mean_ic": -0.061070417,
+    "nw_t": -1.6467302799,
+    "share_positive": 0.3925
+   },
+   {
+    "signal": "P(price < value) (PF)",
+    "h": 52,
+    "n_weeks": 361,
+    "mean_ic": -0.1056864898,
+    "nw_t": -1.6978621696,
+    "share_positive": 0.3462603878
+   }
+  ],
+  "spread": [
+   {
+    "signal": "gap (Kalman, all channels)",
+    "rebalances": 103,
+    "gross_mean_4w": -0.0026204165,
+    "net_mean_4w": -0.0066204165,
+    "t_gross": -0.3986418253,
+    "annualized_net": -0.0827283129
+   },
+   {
+    "signal": "P(price < value) (PF)",
+    "rebalances": 103,
+    "gross_mean_4w": -0.0042373598,
+    "net_mean_4w": -0.0082373598,
+    "t_gross": -0.6449329187,
+    "annualized_net": -0.1019496709
+   }
+  ],
+  "half_life_weeks": 44.6309007236,
+  "showcase": {
+   "NVDA": {
+    "price": 149.3,
+    "fair_value_median": 43.6398756831,
+    "fair_value_mean": 43.8521860704,
+    "ci50": [
+     42.1776016855,
+     45.3613839806
+    ],
+    "ci80": [
+     40.7505778512,
+     47.1764853325
+    ],
+    "ci95": [
+     39.2763300763,
+     49.6033857611
+    ],
+    "p_price_below_value": 0.0,
+    "gap_median": -0.7077034449
+   },
+   "NFLX": {
+    "price": 59.41,
+    "fair_value_median": 46.7246757422,
+    "fair_value_mean": 48.8100238622,
+    "ci50": [
+     43.1095812963,
+     51.9063373723
+    ],
+    "ci80": [
+     40.5377335582,
+     62.8613714659
+    ],
+    "ci95": [
+     38.3811001981,
+     67.5834084898
+    ],
+    "p_price_below_value": 0.1456241946,
+    "gap_median": -0.213521701
+   },
+   "AAOI": {
+    "price": 37.02,
+    "fair_value_median": 35.4848205251,
+    "fair_value_mean": 34.4198359027,
+    "ci50": [
+     32.3585627524,
+     37.1900600244
+    ],
+    "ci80": [
+     27.9929779265,
+     38.3645586814
+    ],
+    "ci95": [
+     27.0945502174,
+     39.3924344306
+    ],
+    "p_price_below_value": 0.2724884371,
+    "gap_median": -0.0414689215
+   },
+   "MSFT": {
+    "price": 489.93,
+    "fair_value_median": 435.6347039833,
+    "fair_value_mean": 439.8699842171,
+    "ci50": [
+     389.542685828,
+     480.7234399182
+    ],
+    "ci80": [
+     358.8258879831,
+     530.748225267
+    ],
+    "ci95": [
+     330.3753594317,
+     585.8608254175
+    ],
+    "p_price_below_value": 0.2108115475,
+    "gap_median": -0.1108225584
+   }
+  }
+ },
+ "notes": [
+  "Parameters loaded from the cached fit d4fc52721269b12e6f7b (same training data and settings).",
+  "Model revision recorded before the full run: the development run (quick mode, 11 companies) had no persistent anchor-error state; its fit set the sales-anchor noise to 2.4% and its 52-week intervals covered 78%. Following E5 (persistent errors treated as white noise -> overconfidence), a common AR(1) anchor error was added; the old specification is still reported as the variant 'all channels, anchor errors assumed white'."
+ ],
+ "failed_or_negative": [],
+ "tables": [
+  "tables/forecast_scores.csv",
+  "tables/parameters.csv",
+  "tables/showcase_AAOI_sensitivity.csv",
+  "tables/showcase_MSFT_sensitivity.csv",
+  "tables/showcase_NFLX_sensitivity.csv",
+  "tables/showcase_NVDA_sensitivity.csv",
+  "tables/value_gap_ic.csv",
+  "tables/value_gap_spread.csv",
+  "tables/variants_vs_price_only.csv"
+ ]
+}

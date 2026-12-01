@@ -1,0 +1,109 @@
+{
+ "schema": "marketpf.experiment-result/1",
+ "experiment_id": "E9-credit",
+ "run_id": "E9-credit-20261130T065959-abfbb8",
+ "title": "Latent credit risk: Wolfspeed before its 2025 Chapter 11",
+ "question": "What does a Merton particle filter with trading noise say about a real issuer's default probability, week by week, as its equity collapses?",
+ "method": "weekly Compustat equity value and report-date debt 2018-2025; sigma_A and noise by profile particle likelihood on 2018-2021; 20,000-particle filter; one-year PD posterior vs deterministic inversion",
+ "expectation": "Rising PD with wide uncertainty as equity becomes a deep out-of-the-money call; a case study only.",
+ "data_class": "historical",
+ "tags": [
+  "credit",
+  "merton",
+  "nonlinear",
+  "real-data",
+  "case-study"
+ ],
+ "model_version": "mpf-1.0.0",
+ "package_version": "1.0.0",
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "config": {
+  "quick": false,
+  "seed": 20261127,
+  "est_end": "2021-12-31",
+  "tau": 1.0,
+  "sigma_A": 0.5,
+  "delta": 0.02,
+  "grid_sigma": [
+   0.12,
+   0.16,
+   0.2,
+   0.25,
+   0.3,
+   0.35,
+   0.4,
+   0.5,
+   0.6,
+   0.75
+  ],
+  "grid_delta": [
+   0.005,
+   0.01,
+   0.02,
+   0.04,
+   0.08
+  ]
+ },
+ "config_hash": "07a142f979ddf4a6",
+ "started_at": "2026-11-30T06:59:59Z",
+ "finished_at": "2026-11-30T07:00:26Z",
+ "runtime_seconds": 27.3,
+ "data_provenance": [
+  {
+   "dataset": "prices",
+   "source": "WRDS Compustat secd",
+   "license": "licensed",
+   "timestamp_basis": "exchange_close",
+   "path": "data/obs/prices.parquet",
+   "sha256": "fedc4956283ec05cfba2d4e41fffb26f9f8f0e4ce7427f6f65a3d99553b0784b"
+  },
+  {
+   "dataset": "fundamentals",
+   "source": "WRDS Compustat fundq",
+   "license": "licensed",
+   "timestamp_basis": "compustat_rdq",
+   "path": "data/obs/fundamentals.parquet",
+   "sha256": "1512ca29557cd77198d29c21803312bc078b68d1033163c3a34fcb45c5dc2298"
+  },
+  {
+   "dataset": "french_rf",
+   "source": "Ken French data library (daily RF)",
+   "license": "open",
+   "timestamp_basis": "french_library"
+  }
+ ],
+ "answer": {
+  "text": "Asset volatility estimated from 2018-2021 equity values alone by the particle likelihood: sigma_A = 0.50 with trading noise 0.020. The filtered one-year default probability (posterior median) was 0.0% at the end of 2021 and first exceeded 5% in the week of 2024-02-02, 20% in 2024-08-02 and 50% in 2025-01-10. In that week the 90% posterior band was 57% to 58% and the deterministic inversion gave 58%. The last weekly value of the old shares (2025-09-26) is 90%. The company filed a prepackaged Chapter 11 at the end of June 2025. One firm chosen because it failed: an illustration of the method, not a test of default prediction.",
+  "metrics": {
+   "sigma_A": 0.5,
+   "delta": 0.02,
+   "pd_median_2021_end": 0.0,
+   "last_pd_median": 0.898949695
+  }
+ },
+ "summary": {
+  "sigma_A": 0.5,
+  "delta": 0.02,
+  "first_week_pd_median_above": {
+   "5%": "2024-02-02",
+   "20%": "2024-08-02",
+   "50%": "2025-01-10"
+  },
+  "last_week": "2025-09-26",
+  "last_pd_median": 0.898949695,
+  "pd_median_2021_end": 0.0
+ },
+ "notes": [
+  "Case study with a known outcome (one firm chosen because it failed): it illustrates the method and is not evidence that the model predicts defaults. Risk-free rate from the French library; default point = short-term + half of long-term debt (KMV). Asset volatility is held at its 2018-2021 estimate, when leverage was low; with rising leverage a constant sigma_A probably overstates asset risk later, so the later PDs lean high."
+ ],
+ "failed_or_negative": [],
+ "tables": [
+  "tables/pd_path.csv",
+  "tables/profile_likelihood.csv"
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "schema": "marketpf.experiment-result/1",
+ "experiment_id": "E2-resampling",
+ "run_id": "E2-resampling-20261129T161117-d1bc54",
+ "title": "When does resampling cause information loss?",
+ "question": "When does resampling help, when does it only add noise, and what does it do to the particles' past?",
+ "method": "repeated resampling of fixed weighted samples; 4 schemes x 7 ESS thresholds x 3 information regimes on the local-level model (exact Kalman reference); genealogies; delayed channels vs augmented Kalman",
+ "expectation": "Resampling uniform-ish weights only adds noise (multinomial most); never resampling collapses; path degeneracy makes long delays costly.",
+ "data_class": "synthetic",
+ "tags": [
+  "smc",
+  "resampling",
+  "degeneracy"
+ ],
+ "model_version": "mpf-1.0.0",
+ "package_version": "1.0.0",
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "config": {
+  "quick": false,
+  "seed": 20261127,
+  "N_schedules": 500,
+  "T": 200,
+  "schemes": [
+   "multinomial",
+   "residual",
+   "stratified",
+   "systematic"
+  ]
+ },
+ "config_hash": "25a56f4140851cd2",
+ "started_at": "2026-11-29T16:11:17Z",
+ "finished_at": "2026-11-29T16:13:20Z",
+ "runtime_seconds": 122.24,
+ "data_provenance": [],
+ "answer": {
+  "text": "Resampling destroys information whenever the weights were not degenerate. With uniform weights, multinomial resampling adds 0.97x the variance of an iid sample while systematic adds 0.00x. With noisy observations (weights nearly equal) resampling every step gives a filter error of 0.062 posterior sds against 0.061 for resampling only when ESS < N/2; with precise observations never resampling collapses (error 26.29 vs 0.127). The loss that adaptive schedules cannot avoid is path diversity: a precise channel delayed by 40 steps is filtered with error 0.275 posterior sds against 0.046 without delay, because the particles' ancestors at that lag have coalesced.",
+  "metrics": {
+   "lowinfo_always": 0.0622085443,
+   "lowinfo_adaptive": 0.0612354166,
+   "highinfo_never": 26.2929055946,
+   "delay40_rel_rmse": 0.2746887773
+  }
+ },
+ "summary": {
+  "added_variance_uniform_weights": {
+   "multinomial": 0.9668926389,
+   "residual": 0.0,
+   "stratified": 0.0,
+   "systematic": 0.0
+  },
+  "added_variance_ess_mid": {
+   "multinomial": 0.9936691376,
+   "residual": 0.6128592849,
+   "stratified": 0.4208193958,
+   "systematic": 0.2139782435
+  },
+  "low_info_rel_rmse_always_vs_adaptive": [
+   0.0622085443,
+   0.0612354166
+  ],
+  "high_info_rel_rmse_never_vs_adaptive": [
+   26.2929055946,
+   0.1268427127
+  ],
+  "best_per_regime": [
+   {
+    "regime": "balanced (sigma_y=1)",
+    "scheme": "stratified",
+    "tau": 0.9,
+    "rel_rmse": 0.0607327996
+   },
+   {
+    "regime": "high information (sigma_y=0.1)",
+    "scheme": "residual",
+    "tau": 0.25,
+    "rel_rmse": 0.1223399395
+   },
+   {
+    "regime": "low information (sigma_y=5)",
+    "scheme": "systematic",
+    "tau": 0.75,
+    "rel_rmse": 0.0547368012
+   }
+  ],
+  "ancestors_lag50_always_vs_adaptive_balanced": [
+   19.6,
+   16.3
+  ],
+  "delay_rel_rmse_tau05": {
+   "0": 0.0457124289,
+   "1": 0.0561238393,
+   "2": 0.0552280178,
+   "5": 0.0791102773,
+   "10": 0.1287067508,
+   "20": 0.1882860253,
+   "40": 0.2746887773
+  }
+ },
+ "notes": [],
+ "failed_or_negative": [],
+ "tables": [
+  "tables/a_added_variance.csv",
+  "tables/b_schedules.csv",
+  "tables/b_summary.csv",
+  "tables/c_delay.csv",
+  "tables/c_summary.csv"
+ ]
+}

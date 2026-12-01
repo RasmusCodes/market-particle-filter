@@ -1,0 +1,70 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "market-particle-filter",
+ "experiment": {
+  "name": "E5-fusion Can multiple noisy observations improve fair-value estimates? (synthetic)",
+  "family": "E5",
+  "tags": [
+   "fair-value",
+   "data-fusion",
+   "kalman",
+   "smc"
+  ],
+  "notes": "When the true fair value is known, how much do analyst targets and fundamental anchors add to what the price says, and how does fusion fail when channel errors are persistent, correlated or biased?"
+ },
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "params": {
+  "quick": false,
+  "seed": 20261127,
+  "T": 520,
+  "worlds": 40,
+  "true_params": {
+   "g": 0.0,
+   "sigma_v": 0.025,
+   "innovations": "gaussian",
+   "nu_v": 5.0,
+   "jump_prob": 0.0,
+   "jump_sd": 0.12,
+   "phi": 0.95,
+   "sigma_m": 0.03,
+   "price_family": "gaussian",
+   "nu_m": 5.0,
+   "target_bias": 0.1,
+   "psi": 0.97,
+   "sigma_u": 0.012,
+   "target_scale": 0.02,
+   "target_family": "gaussian",
+   "anchor_bias": {
+    "sales": 0.0,
+    "earnings": 0.0
+   },
+   "anchor_scale": {
+    "sales": 0.2,
+    "earnings": 0.25
+   },
+   "anchor_family": "gaussian",
+   "nu_anchor": 4.0,
+   "psi_a": 0.99,
+   "sigma_a": 0.02,
+   "v0_sd": 0.3
+  }
+ },
+ "data": [],
+ "results": {
+  "metrics": {
+   "rmse_price_only": 0.0794836568,
+   "rmse_all": 0.0474328128,
+   "coverage_all": 0.8987854251,
+   "coverage_naive_target": 0.5788967611,
+   "coverage_rho09_naive": 0.8025303644
+  }
+ },
+ "seed": 20261127,
+ "started_at": "2026-11-29T16:17:26Z",
+ "finished_at": "2026-11-29T16:18:58Z"
+}

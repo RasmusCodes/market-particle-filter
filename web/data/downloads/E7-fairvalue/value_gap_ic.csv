@@ -1,0 +1,7 @@
+signal,h,n_weeks,mean_ic,nw_t,share_positive
+"gap (Kalman, all channels)",4,409,-0.026198447,-1.2004551,0.44498778
+"gap (Kalman, all channels)",13,400,-0.03827546,-1.0425978,0.4225
+"gap (Kalman, all channels)",52,361,-0.074406802,-1.2481348,0.39058172
+P(price < value) (PF),4,409,-0.040164559,-1.8692991,0.41320293
+P(price < value) (PF),13,400,-0.061070417,-1.6467303,0.3925
+P(price < value) (PF),52,361,-0.10568649,-1.6978622,0.34626039

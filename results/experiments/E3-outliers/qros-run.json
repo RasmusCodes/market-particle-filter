@@ -1,0 +1,42 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "market-particle-filter",
+ "experiment": {
+  "name": "E3-outliers How robust is the filter to outliers?",
+  "family": "E3",
+  "tags": [
+   "robustness",
+   "heavy-tails",
+   "outliers"
+  ],
+  "notes": "What do isolated outliers and persistent contradictory observations do to Gaussian and heavy-tailed filters?"
+ },
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "params": {
+  "quick": false,
+  "seed": 20261127,
+  "T": 300,
+  "N": 2000,
+  "sigma_x": 0.05,
+  "sigma_y": 0.05,
+  "replicates": 30
+ },
+ "data": [],
+ "results": {
+  "metrics": {
+   "rmse_k10_kf": 0.0615758697,
+   "rmse_k10_t": 0.0428403896,
+   "rmse_k50_kf": 0.2388168609,
+   "rmse_k50_t": 0.0405280039,
+   "clean_cost_t": 0.0310296594
+  }
+ },
+ "seed": 20261127,
+ "started_at": "2026-11-29T16:13:20Z",
+ "finished_at": "2026-11-29T16:15:56Z"
+}

@@ -1,0 +1,111 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "market-particle-filter",
+ "experiment": {
+  "name": "E7-fairvalue Probabilistic fair value on 53 large caps",
+  "family": "E7",
+  "tags": [
+   "fair-value",
+   "real-data",
+   "out-of-sample",
+   "kalman",
+   "smc"
+  ],
+  "notes": "On real data, do analyst targets and fundamental anchors improve the fair-value posterior's forecasts of future prices, and does the estimated value gap predict returns out of sample?"
+ },
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "params": {
+  "quick": false,
+  "seed": 20261127,
+  "train": [
+   "2008-01-01",
+   "2015-12-31"
+  ],
+  "test_start": "2019-01-01",
+  "companies": 53,
+  "fit": {
+   "loglik": 41643.1864533193,
+   "iterations": 900,
+   "converged": false,
+   "n_series": 51,
+   "source_run": "E7-fairvalue-20261129T163117-0eb879",
+   "cached": true,
+   "cache_key": "d4fc52721269b12e6f7b"
+  },
+  "params": {
+   "g": 0.0016014555,
+   "sigma_v": 0.0138475688,
+   "innovations": "gaussian",
+   "nu_v": 5.0,
+   "jump_prob": 0.0,
+   "jump_sd": 0.12,
+   "phi": 0.9845893224,
+   "sigma_m": 0.0430443435,
+   "price_family": "gaussian",
+   "nu_m": 5.0,
+   "target_bias": -0.1325214245,
+   "psi": 0.9981424152,
+   "sigma_u": 0.0261763352,
+   "target_scale": 0.0046028666,
+   "target_family": "gaussian",
+   "anchor_bias": {
+    "sales": 0.0088522246,
+    "earnings": -0.0039128221
+   },
+   "anchor_scale": {
+    "sales": 0.0125609286,
+    "earnings": 0.4800354664
+   },
+   "anchor_family": "student_t",
+   "nu_anchor": 4.0,
+   "psi_a": 0.9983452962,
+   "sigma_a": 0.0173889655,
+   "v0_sd": 0.3
+  },
+  "half_life_weeks": 44.6309007236
+ },
+ "data": [
+  {
+   "dataset": "prices",
+   "source": "WRDS (Compustat secd/fundq, I/B/E/S ptgsumu)",
+   "license": "licensed",
+   "timestamp_basis": "exchange_close / compustat_rdq / ibes_statpers",
+   "path": "data/obs/prices.parquet",
+   "sha256": "fedc4956283ec05cfba2d4e41fffb26f9f8f0e4ce7427f6f65a3d99553b0784b"
+  },
+  {
+   "dataset": "fundamentals",
+   "source": "WRDS (Compustat secd/fundq, I/B/E/S ptgsumu)",
+   "license": "licensed",
+   "timestamp_basis": "exchange_close / compustat_rdq / ibes_statpers",
+   "path": "data/obs/fundamentals.parquet",
+   "sha256": "1512ca29557cd77198d29c21803312bc078b68d1033163c3a34fcb45c5dc2298"
+  },
+  {
+   "dataset": "analyst_targets",
+   "source": "WRDS (Compustat secd/fundq, I/B/E/S ptgsumu)",
+   "license": "licensed",
+   "timestamp_basis": "exchange_close / compustat_rdq / ibes_statpers",
+   "path": "data/obs/analyst_targets.parquet",
+   "sha256": "e81c230c8b10db2cb28c40ecf27c7fd7b46b18c61440d4c8bbd50a758687bcf4"
+  }
+ ],
+ "results": {
+  "metrics": {
+   "crps13_all": 0.0863329532,
+   "crps13_rw": 0.0805649592,
+   "dm_p13_all": 2.1e-09,
+   "ic13_gap": -0.0382754603,
+   "ic13_gap_t": -1.0425977853,
+   "half_life_weeks": 44.6309007236
+  }
+ },
+ "seed": 20261127,
+ "started_at": "2026-12-01T01:09:24Z",
+ "finished_at": "2026-12-01T01:17:21Z"
+}

@@ -1,0 +1,18 @@
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.claude/
+
+# data: raw downloads, licensed WRDS pulls and built observation tables never leave this machine
+# (anchored: src/marketpf/data/ is a code package and must stay tracked)
+/data/
+
+# run logs carry local paths
+results/full_run.log
+results/*.log
+scratch/

@@ -1,0 +1,3 @@
+filter,rmse,post_sd,coverage90,crps,brier_p_below
+Kalman (moment-matched),0.047334301,0.049479457,0.91882591,0.026842906,0.12688693
+particle filter,0.047326467,0.047290816,0.90323887,,

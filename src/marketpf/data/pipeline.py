@@ -1,0 +1,243 @@
+"""Fetch and build every real-data table, stage by stage (each stage caches and can be rerun on its own).
+
+    python -m marketpf fetch universe   formation-date universes (fair-value panel, demand panel) -> config/*.json
+    python -m marketpf fetch wrds       CRSP/Compustat/I-B-E-S pulls for both universes -> data/raw/wrds/*.parquet
+    python -m marketpf fetch alfred     first-release industrial production by industry -> data/obs/industry.parquet
+    python -m marketpf fetch wiki       monthly Wikipedia page views of the demand panel -> data/obs/alt_attention.parquet
+    python -m marketpf fetch french     daily US market returns -> data/obs/market_return.parquet
+    python -m marketpf build            WRDS raw tables -> observation tables in the common schema
+
+Universes are formed with information available at the formation date (2015-12-31) and kept fixed afterwards,
+including companies that were later acquired or delisted, so the test period (2019 on) has no survivorship bias.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from marketpf.data import alfred, open_sources, store, wrds
+from marketpf.data.schema import make_obs, ny_to_utc
+
+REPO = store.REPO
+CONFIG = REPO / "config"
+FORMATION = "2015-12-31"
+DATA_START = "2002-01-01"
+SHOWCASE_EXTRA = [("NVDA", 86580), ("NFLX", 89393), ("AAOI", 14145)]
+DEMAND_NAICS = ["3341", "3342", "3344"]          # computers, communications equipment, semiconductors/components
+INDUSTRY_SERIES = {"3341": "IPG3341S", "3342": "IPG3342S", "3344": "IPG3344S", "3345": "IPG3345S", "334": "IPG334S"}
+
+
+def _write_json(path: Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=1, default=str), encoding="utf-8")
+
+
+def universe() -> dict:
+    con = wrds.connect()
+    try:
+        fv = wrds.top_market_cap(FORMATION, 50, con)
+        extra = [p for _, p in SHOWCASE_EXTRA if p not in set(fv["permno"])]
+        fv_l = wrds.links(list(fv["permno"]) + extra, FORMATION, con)
+        fv_rows = fv[["permno", "ticker", "dlycap"]].merge(fv_l, on="permno", how="left")
+        ex = fv_l[fv_l["permno"].isin(extra)].copy()
+        ex["ticker"] = [dict((p, t) for t, p in SHOWCASE_EXTRA)[p] for p in ex["permno"]]
+        ex["dlycap"] = np.nan
+        fv_rows["panel"] = True
+        ex["panel"] = False
+        fv_all = pd.concat([fv_rows, ex], ignore_index=True)
+
+        dm = wrds.sector_members(FORMATION, DEMAND_NAICS, 2000.0, con)
+        aaoi = wrds.links([14145], FORMATION, con).assign(ticker="AAOI", dlycap=np.nan, permco=np.nan)
+        dm_l = wrds.links(list(dm["permno"]), FORMATION, con)[["permno", "ibes_ticker", "cik", "priusa"]]
+        dm = dm.merge(dm_l, on="permno", how="left")
+        dm = pd.concat([dm, aaoi[[c for c in aaoi.columns if c in dm.columns or c == "ticker"]]], ignore_index=True)
+        dm = dm.drop_duplicates("permno")
+        dm["naics"] = dm["naics"].astype("string").fillna("334413")   # AAOI: optical transceivers (lasers) -> 3344
+        dm["industry_naics"] = dm["naics"].str[:4]
+    finally:
+        con.close()
+    # the committed universe keeps identifiers only (vendor market caps were used to select, not stored)
+    drop = ["dlycap", "permco", "score"]
+    fv_all = fv_all.drop(columns=[c for c in drop if c in fv_all.columns])
+    dm = dm.drop(columns=[c for c in drop if c in dm.columns])
+    out = {"formation_date": FORMATION,
+           "rule": {"fair_value": "50 largest US common stocks by market cap on the formation date (CRSP), one share "
+                                  "class per company, plus NVDA, NFLX, AAOI as showcases (panel=false)",
+                    "demand": "Compustat NAICS 3341/3342/3344 with market cap >= $2bn on the formation date, plus AAOI"},
+           "fair_value": fv_all.astype(object).where(fv_all.notna(), None).to_dict("records"),
+           "demand": dm.astype(object).where(dm.notna(), None).to_dict("records")}
+    _write_json(CONFIG / "universe.json", out)
+    return out
+
+
+def load_universe() -> dict:
+    p = CONFIG / "universe.json"
+    if not p.exists():
+        raise FileNotFoundError("config/universe.json missing: run `python -m marketpf fetch universe`")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def pull_wrds() -> None:
+    u = load_universe()
+    firms = pd.DataFrame(u["fair_value"] + u["demand"]).drop_duplicates("gvkey")
+    firms = firms[firms["gvkey"].notna()]
+    con = wrds.connect()
+    try:
+        raw = store.raw_dir("wrds")
+        if "priusa" not in firms.columns or firms["priusa"].isna().any():
+            c = wrds.read_sql(f"select gvkey, priusa from comp.company where gvkey in {wrds._in(firms['gvkey'])}", con)
+            firms = firms.drop(columns=["priusa"], errors="ignore").merge(c, on="gvkey", how="left")
+        tickers = firms["ibes_ticker"].dropna().unique()
+        jobs = {
+            "secd": lambda: wrds.prices_daily(firms, DATA_START, con),
+            "fundq": lambda: wrds.fundamentals_quarterly(firms["gvkey"], DATA_START, con),
+            "ptg": lambda: wrds.price_targets(tickers, DATA_START, con),
+            "eps_cons": lambda: wrds.eps_consensus(tickers, DATA_START, con=con),
+            "eps_act": lambda: wrds.eps_actuals(tickers, DATA_START, con),
+        }
+        for name, fn in jobs.items():
+            df = fn()
+            store.save_frame(df, raw / f"{name}.parquet", f"wrds:{name}", "licensed")
+            print(f"wrds {name}: {len(df):,} rows")
+        store.save_frame(firms, raw / "firms.parquet", "wrds:links", "licensed")
+    finally:
+        con.close()
+
+
+def build_wrds_observations() -> None:
+    raw = store.raw_dir("wrds")
+    firms = pd.read_parquet(raw / "firms.parquet")
+    key = firms.set_index("gvkey")["ticker"].to_dict()
+    ib2gv = firms.dropna(subset=["ibes_ticker"]).set_index("ibes_ticker")["gvkey"].to_dict()
+
+    px = pd.read_parquet(raw / "secd.parquet")
+    px = px[px["prccd"].notna() & px["ajexdi"].notna() & (px["ajexdi"] > 0)].copy()
+    px["datadate"] = pd.to_datetime(px["datadate"])
+    close = ny_to_utc(px["datadate"], 16, 0).values
+    adj = px["prccd"].astype(float) / px["ajexdi"].astype(float)
+    tri = px["prccd"].astype(float) * px["trfd"].astype(float).fillna(1.0) / px["ajexdi"].astype(float)
+    base = dict(source="wrds.comp.secd", timestamp_basis="exchange_close", license="licensed")
+    ref = px["gvkey"] + "/" + px["datadate"].dt.strftime("%Y-%m-%d")
+    frames = [
+        pd.DataFrame({"entity": px["gvkey"], "series": "adj_close", "channel": "price", "source_time": close,
+                      "available_time": close, "value": adj.values, "unit": "USD (split-adjusted)", "source_ref": ref,
+                      **base}),
+        pd.DataFrame({"entity": px["gvkey"], "series": "total_return_index", "channel": "price_tr",
+                      "source_time": close, "available_time": close, "value": tri.values, "unit": "index",
+                      "source_ref": ref, **base}),
+        pd.DataFrame({"entity": px["gvkey"], "series": "shares_out", "channel": "shares", "source_time": close,
+                      "available_time": close, "value": px["cshoc"].astype(float).values,
+                      "unit": "shares (unadjusted)", "source_ref": ref, **base}),
+        pd.DataFrame({"entity": px["gvkey"], "series": "close_unadj", "channel": "price_unadj", "source_time": close,
+                      "available_time": close, "value": px["prccd"].astype(float).values, "unit": "USD",
+                      "source_ref": ref, **base}),
+    ]
+    store.save_obs(make_obs(pd.concat(frames, ignore_index=True)), "prices", "wrds.comp.secd", "licensed")
+
+    fq = pd.read_parquet(raw / "fundq.parquet")
+    fq = fq[fq["rdq"].notna()].copy()                    # no report date -> no availability timestamp -> unusable
+    fq["datadate"] = pd.to_datetime(fq["datadate"]); fq["rdq"] = pd.to_datetime(fq["rdq"])
+    fq = fq[fq["rdq"] >= fq["datadate"]]
+    rows = []
+    for col, unit in [("saleq", "USD m"), ("epspxq", "USD/share"), ("cshoq", "m shares"), ("ceqq", "USD m"),
+                      ("dlcq", "USD m"), ("dlttq", "USD m"), ("niq", "USD m"), ("oibdpq", "USD m")]:
+        sub = fq[fq[col].notna()]
+        rows.append(pd.DataFrame({
+            "entity": sub["gvkey"], "series": col, "channel": "fundamental", "source_time": ny_to_utc(sub["datadate"]).values,
+            "available_time": ny_to_utc(sub["rdq"]).values, "value": sub[col].astype(float).values, "unit": unit,
+            "source": "wrds.comp.fundq", "source_ref": sub["gvkey"] + "/" + sub["datadate"].dt.strftime("%Y-%m-%d"),
+            "timestamp_basis": "compustat_rdq", "license": "licensed"}))
+    store.save_obs(make_obs(pd.concat(rows, ignore_index=True)), "fundamentals", "wrds.comp.fundq", "licensed")
+
+    pt = pd.read_parquet(raw / "ptg.parquet")
+    pt = pt[(pt["curr"] == "USD") & pt["medptg"].notna()].copy()
+    pt["statpers"] = pd.to_datetime(pt["statpers"])
+    pt["entity"] = pt["ticker"].map(ib2gv)
+    pt = pt[pt["entity"].notna()]
+    t_obs = []
+    for col in ["medptg", "meanptg", "numest", "stdev"]:
+        t_obs.append(pd.DataFrame({
+            "entity": pt["entity"], "series": col, "channel": "analyst_target",
+            "source_time": ny_to_utc(pt["statpers"]).values, "available_time": ny_to_utc(pt["statpers"]).values,
+            "value": pt[col].astype(float).values, "unit": "USD/share" if col != "numest" else "count",
+            "source": "wrds.ibes.ptgsumu", "source_ref": pt["ticker"] + "/" + pt["statpers"].dt.strftime("%Y-%m-%d"),
+            "timestamp_basis": "ibes_statpers", "license": "licensed"}))
+    store.save_obs(make_obs(pd.concat(t_obs, ignore_index=True)), "analyst_targets", "wrds.ibes.ptgsumu", "licensed")
+
+    ec = pd.read_parquet(raw / "eps_cons.parquet")
+    ec = ec[ec["meanest"].notna()].copy()
+    ec["statpers"] = pd.to_datetime(ec["statpers"]); ec["fpedats"] = pd.to_datetime(ec["fpedats"])
+    ec["entity"] = ec["ticker"].map(ib2gv)
+    ec = ec[ec["entity"].notna()]
+    e_obs = pd.DataFrame({
+        "entity": ec["entity"], "series": "eps_fpi" + ec["fpi"].astype(str) + ":" + ec["fpedats"].dt.strftime("%Y-%m-%d"),
+        "channel": "analyst_eps", "source_time": ny_to_utc(ec["statpers"]).values,
+        "available_time": ny_to_utc(ec["statpers"]).values, "value": ec["meanest"].astype(float).values,
+        "unit": "USD/share", "source": "wrds.ibes.statsumu_epsus",
+        "source_ref": ec["ticker"] + "/" + ec["statpers"].dt.strftime("%Y-%m-%d") + "/fpi" + ec["fpi"].astype(str),
+        "timestamp_basis": "ibes_statpers", "license": "licensed"})
+    store.save_obs(make_obs(e_obs), "analyst_eps", "wrds.ibes.statsumu_epsus", "licensed")
+
+    ea = pd.read_parquet(raw / "eps_act.parquet")
+    ea = ea[ea["value"].notna() & ea["anndats"].notna()].copy()
+    ea["pends"] = pd.to_datetime(ea["pends"]); ea["anndats"] = pd.to_datetime(ea["anndats"])
+    tm = pd.to_timedelta(ea["anntims"].fillna("23:59:00").astype(str))
+    avail = (ea["anndats"] + tm).dt.tz_localize("America/New_York", ambiguous="NaT", nonexistent="shift_forward")
+    ea["entity"] = ea["ticker"].map(ib2gv)
+    ok = ea["entity"].notna() & avail.notna()
+    # I/B/E/S PENDS is the calendar month-end of the fiscal period; for 52/53-week fiscal years (e.g. PepsiCo) the
+    # true period end is up to four weeks earlier and the release can precede PENDS.  Cap the period date at the
+    # announcement date so that source_time <= available_time holds by construction (no look-ahead either way).
+    src = ny_to_utc(ea["pends"]).dt.tz_convert("UTC")
+    av = avail.dt.tz_convert("UTC")
+    src = src.where(src <= av, av)
+    a_obs = pd.DataFrame({
+        "entity": ea.loc[ok, "entity"], "series": "eps_actual", "channel": "eps_actual",
+        "source_time": src[ok].values, "available_time": av[ok].values,
+        "value": ea.loc[ok, "value"].astype(float).values, "unit": "USD/share", "source": "wrds.ibes.actu_epsus",
+        "source_ref": ea.loc[ok, "ticker"] + "/" + ea.loc[ok, "pends"].dt.strftime("%Y-%m-%d"),
+        "timestamp_basis": "ibes_announcement", "license": "licensed"})
+    store.save_obs(make_obs(a_obs), "eps_actuals", "wrds.ibes.actu_epsus", "licensed")
+    print("built: prices, fundamentals, analyst_targets, analyst_eps, eps_actuals for", len(key), "firms")
+
+
+def fetch_alfred() -> None:
+    frames = []
+    for naics, sid in INDUSTRY_SERIES.items():
+        fr = alfred.first_releases(sid, start="2005-01-01")
+        frames.append(alfred.to_observations(fr, channel="industry", entity=f"NAICS{naics}"))
+        print(f"alfred {sid}: {len(fr)} periods, first vintage {fr['vintage_date'].min().date()}")
+    store.save_obs(pd.concat(frames, ignore_index=True), "industry", "alfred", "open",
+                   "first-release industrial production indexes (Federal Reserve G.17) by NAICS industry")
+
+
+def fetch_wiki() -> None:
+    mapping_path = CONFIG / "wikipedia_articles.json"
+    mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
+    frames = []
+    for gvkey, titles in mapping.items():
+        titles = [titles] if isinstance(titles, str) else list(titles or [])
+        parts = [open_sources.wiki_monthly(t) for t in titles]
+        parts = [p for p in parts if len(p)]
+        if not parts:
+            continue
+        # renamed articles: views of the old and the new title are summed month by month
+        df = pd.concat(parts).groupby("month", as_index=False)["views"].sum()
+        df["article"] = " + ".join(titles)
+        frames.append(open_sources.wiki_observations(df, gvkey))
+    store.save_obs(pd.concat(frames, ignore_index=True), "alt_attention", "wikimedia", "open",
+                   "monthly English-Wikipedia page views (agent=user) of each company's article")
+
+
+def fetch_french() -> None:
+    df = open_sources.french_daily(refresh=True)
+    store.save_obs(open_sources.french_observations(df), "market_return", "french", "open",
+                   "Ken French data library: daily Mkt-RF + RF (value-weighted US market)")
+    print(f"french: {len(df):,} days, {df['date'].min().date()} .. {df['date'].max().date()}")
+
+
+STAGES = {"universe": universe, "wrds": pull_wrds, "alfred": fetch_alfred, "wiki": fetch_wiki, "french": fetch_french,
+          "build": build_wrds_observations}

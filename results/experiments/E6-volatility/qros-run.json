@@ -1,0 +1,80 @@
+{
+ "schema": "qros.run-manifest/1",
+ "project": "market-particle-filter",
+ "experiment": {
+  "name": "E6-volatility Latent volatility of the US stock market",
+  "family": "E6",
+  "tags": [
+   "stochastic-volatility",
+   "garch",
+   "real-data",
+   "forecast-evaluation"
+  ],
+  "notes": "Does a stochastic-volatility particle filter forecast daily US market risk better than its Kalman approximation, GARCH(1,1) and EWMA, out of sample?"
+ },
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "params": {
+  "quick": false,
+  "seed": 20261127,
+  "train_end": "2004-12-31",
+  "test_start": "2005-01-01",
+  "train_mean": 0.0004049169,
+  "params": {
+   "qml": {
+    "mu": -9.937672934,
+    "phi": 0.9949589801,
+    "sigma": 0.0815034613
+   },
+   "sv": {
+    "mu": -10.0239902495,
+    "phi": 0.9976359934,
+    "sigma": 0.1184329634,
+    "train_loglik": 36178.2999978967
+   },
+   "sv_t": {
+    "mu": -10.1558045439,
+    "phi": 0.9955508713,
+    "sigma": 0.0939157584,
+    "nu": 9.2868132742,
+    "train_loglik": 36237.6124424849
+   },
+   "garch": {
+    "omega": 7.193e-07,
+    "alpha": 0.0854621381,
+    "beta": 0.9075065284,
+    "loglik": 35976.2370676172,
+    "persistence": 0.9929686664,
+    "uncond_vol": 0.0101139752
+   }
+  },
+  "N_filter": 10000
+ },
+ "data": [
+  {
+   "dataset": "market_return",
+   "source": "Ken French data library (daily Mkt-RF + RF)",
+   "license": "open",
+   "timestamp_basis": "french_library",
+   "path": "data/obs/market_return.parquet",
+   "sha256": "21609d4150ed361b55189f11e7d95bb18f4194dc7135cf56c7b055e9cae7439d"
+  }
+ ],
+ "results": {
+  "metrics": {
+   "logscore_sv": 3.2555127938,
+   "logscore_svt": 3.2568711194,
+   "logscore_garch": 3.2375808546,
+   "qlike_garch": 1.5888813887,
+   "qlike_sv": 1.6096625091,
+   "logscore_qml": 3.2134075414
+  }
+ },
+ "seed": 20261127,
+ "started_at": "2026-11-29T16:18:58Z",
+ "finished_at": "2026-11-29T16:31:17Z"
+}

@@ -1,0 +1,202 @@
+{
+ "schema": "marketpf.experiment-result/1",
+ "experiment_id": "E5-fusion",
+ "run_id": "E5-fusion-20261129T161726-0a3a0a",
+ "title": "Can multiple noisy observations improve fair-value estimates? (synthetic)",
+ "question": "When the true fair value is known, how much do analyst targets and fundamental anchors add to what the price says, and how does fusion fail when channel errors are persistent, correlated or biased?",
+ "method": "simulated 10-year weekly worlds; exact Kalman filter for Gaussian worlds (optimal), particle filter for heavy-tailed/jump worlds; 40 worlds per setting",
+ "expectation": "Channels help when their errors are independent and their biases known; correlated or persistent errors modelled as independent give overconfident posteriors.",
+ "data_class": "synthetic",
+ "tags": [
+  "fair-value",
+  "data-fusion",
+  "kalman",
+  "smc"
+ ],
+ "model_version": "mpf-1.0.0",
+ "package_version": "1.0.0",
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "config": {
+  "quick": false,
+  "seed": 20261127,
+  "T": 520,
+  "worlds": 40,
+  "true_params": {
+   "g": 0.0,
+   "sigma_v": 0.025,
+   "innovations": "gaussian",
+   "nu_v": 5.0,
+   "jump_prob": 0.0,
+   "jump_sd": 0.12,
+   "phi": 0.95,
+   "sigma_m": 0.03,
+   "price_family": "gaussian",
+   "nu_m": 5.0,
+   "target_bias": 0.1,
+   "psi": 0.97,
+   "sigma_u": 0.012,
+   "target_scale": 0.02,
+   "target_family": "gaussian",
+   "anchor_bias": {
+    "sales": 0.0,
+    "earnings": 0.0
+   },
+   "anchor_scale": {
+    "sales": 0.2,
+    "earnings": 0.25
+   },
+   "anchor_family": "gaussian",
+   "nu_anchor": 4.0,
+   "psi_a": 0.99,
+   "sigma_a": 0.02,
+   "v0_sd": 0.3
+  }
+ },
+ "config_hash": "43f0f4a9a8607836",
+ "started_at": "2026-11-29T16:17:26Z",
+ "finished_at": "2026-11-29T16:18:58Z",
+ "runtime_seconds": 92.27,
+ "data_provenance": [],
+ "answer": {
+  "text": "Yes, in a world where the assumptions hold. Price alone pins fair value down to an RMSE of 0.079 (log points); adding targets and fundamental anchors cuts it to 0.047 (-40%) with 90% intervals that still cover 90%. Each extra independent quarterly anchor helps less than the last (RMSE for K = 0, 1, 2, 4, 8: 0.084 / 0.079 / 0.079 / 0.071 / 0.067), far from the 1/sqrt(K) of independent replicates, because weekly prices already carry most of the information and anchors arrive quarterly. Two ways it goes wrong: ignoring the persistence of analyst errors barely changes the error (0.056) but makes the filter overconfident (coverage 58%); with anchor errors correlated at 0.9, a filter assuming independence covers 80% instead of 90%. A channel with a misjudged bias moves the whole posterior.",
+  "metrics": {
+   "rmse_price_only": 0.0794836568,
+   "rmse_all": 0.0474328128,
+   "coverage_all": 0.8987854251,
+   "coverage_naive_target": 0.5788967611,
+   "coverage_rho09_naive": 0.8025303644
+  }
+ },
+ "summary": {
+  "rmse_by_subset": {
+   "all channels": 0.0474328128,
+   "price + anchors": 0.0709660848,
+   "price + targets": 0.0493780267,
+   "price only": 0.0794836568
+  },
+  "coverage_by_subset": {
+   "all channels": 0.8987854251,
+   "price + anchors": 0.911082996,
+   "price + targets": 0.8982287449,
+   "price only": 0.9131578947
+  },
+  "naive_target_error": {
+   "rmse": 0.0560167342,
+   "coverage90": 0.5788967611
+  },
+  "rmse_by_K_independent": {
+   "0": 0.083917864,
+   "1": 0.0787785666,
+   "2": 0.078722024,
+   "4": 0.0708054071,
+   "8": 0.0667452972
+  },
+  "coverage_K4_rho09": {
+   "assumes independent errors": 0.8025303644,
+   "correct": 0.9042510121
+  },
+  "biased_target": [
+   {
+    "assumed_target_bias": 0.0,
+    "variant": "targets dropped",
+    "true_target_bias": 0.2,
+    "rmse": 0.0732575323,
+    "post_sd": 0.0744887737,
+    "coverage90": 0.9075910931,
+    "crps": 0.0418502451,
+    "brier_p_below": 0.1773337297,
+    "bias": 0.0041791066
+   },
+   {
+    "assumed_target_bias": 0.0,
+    "variant": "with targets",
+    "true_target_bias": 0.2,
+    "rmse": 0.1322950422,
+    "post_sd": 0.0473279474,
+    "coverage90": 0.1545546559,
+    "crps": 0.099651841,
+    "brier_p_below": 0.3461596203,
+    "bias": 0.1246925904
+   },
+   {
+    "assumed_target_bias": 0.1,
+    "variant": "targets dropped",
+    "true_target_bias": 0.2,
+    "rmse": 0.0731072427,
+    "post_sd": 0.0744887737,
+    "coverage90": 0.9036437247,
+    "crps": 0.0418256696,
+    "brier_p_below": 0.1890950237,
+    "bias": -0.0053906597
+   },
+   {
+    "assumed_target_bias": 0.1,
+    "variant": "with targets",
+    "true_target_bias": 0.2,
+    "rmse": 0.0726533871,
+    "post_sd": 0.0473279474,
+    "coverage90": 0.6625506073,
+    "crps": 0.0446985856,
+    "brier_p_below": 0.1978144688,
+    "bias": 0.0568918234
+   },
+   {
+    "assumed_target_bias": 0.2,
+    "variant": "targets dropped",
+    "true_target_bias": 0.2,
+    "rmse": 0.0705439128,
+    "post_sd": 0.0744887737,
+    "coverage90": 0.9163967611,
+    "crps": 0.0401107214,
+    "brier_p_below": 0.1848389819,
+    "bias": -0.0069723558
+   },
+   {
+    "assumed_target_bias": 0.2,
+    "variant": "with targets",
+    "true_target_bias": 0.2,
+    "rmse": 0.0448926575,
+    "post_sd": 0.0473279474,
+    "coverage90": 0.9152834008,
+    "crps": 0.0255552383,
+    "brier_p_below": 0.1126035536,
+    "bias": -0.0061104199
+   }
+  ],
+  "heavy_tail_world": [
+   {
+    "filter": "Kalman (moment-matched)",
+    "rmse": 0.0473343011,
+    "post_sd": 0.049479457,
+    "coverage90": 0.9188259109,
+    "crps": 0.0268429055,
+    "brier_p_below": 0.1268869292
+   },
+   {
+    "filter": "particle filter",
+    "rmse": 0.0473264675,
+    "post_sd": 0.0472908164,
+    "coverage90": 0.9032388664,
+    "crps": null,
+    "brier_p_below": null
+   }
+  ]
+ },
+ "notes": [],
+ "failed_or_negative": [],
+ "tables": [
+  "tables/a_subsets.csv",
+  "tables/a_summary.csv",
+  "tables/bc_anchors.csv",
+  "tables/bc_summary.csv",
+  "tables/d_biased_channel.csv",
+  "tables/d_summary.csv",
+  "tables/e_heavy_tails.csv",
+  "tables/e_summary.csv"
+ ]
+}

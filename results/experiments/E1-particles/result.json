@@ -1,0 +1,76 @@
+{
+ "schema": "marketpf.experiment-result/1",
+ "experiment_id": "E1-particles",
+ "run_id": "E1-particles-20261129T160628-5a23fc",
+ "title": "How many particles are necessary?",
+ "question": "How does particle-filter accuracy scale with the number of particles, the series length and the informativeness of the observations?",
+ "method": "bootstrap PF vs exact Kalman filter (local level) and vs 200k-particle reference runs (stochastic volatility, UNGM); 25-40 replicate runs per setting",
+ "expectation": "Mean error ~ N^-1/2; Var(log L^) ~ T/N; informative observations need many more particles.",
+ "data_class": "synthetic",
+ "tags": [
+  "smc",
+  "monte-carlo-error",
+  "kalman"
+ ],
+ "model_version": "mpf-1.0.0",
+ "package_version": "1.0.0",
+ "code": {
+  "language": "python",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "config": {
+  "quick": false,
+  "seed": 20261127,
+  "model_A": "local level sigma_x=1 sigma_y=1",
+  "resampling": "systematic",
+  "ess_threshold": 0.5
+ },
+ "config_hash": "0cdbbdd21879a92b",
+ "started_at": "2026-11-29T16:06:28Z",
+ "finished_at": "2026-11-29T16:11:17Z",
+ "runtime_seconds": 289.38,
+ "data_provenance": [],
+ "answer": {
+  "text": "Particle error of the filtered mean falls like N^-0.52 (theory: -0.5). In the local-level model (T=200) N=1,000 leaves an error of 4.6% of the posterior sd and a log-likelihood sd of 0.56. The N needed for a log-likelihood sd of at most 1 grows with the series length (T=50: 300, T=200: 1,000, T=800: 3,000). How informative each observation is matters most: the N needed for a 5% mean error is 1,000 when observations are noisy (KL 0.22 nats per step) and 30,000 when observation noise is 1/30 of the state noise (KL 3.49 nats). For the same 5% accuracy the stochastic-volatility model needs 1,000 particles and the bimodal UNGM 10,000.",
+  "metrics": {
+   "slope": -0.5201324443,
+   "rel_rmse_T200_N1000": 0.0460430141,
+   "loglik_sd_T200_N1000": 0.5639785402,
+   "T_ratio_needed": 3.3333333333
+  }
+ },
+ "summary": {
+  "slope_log_error_vs_log_N": -0.5201324443,
+  "N_for_loglik_sd_le_1": {
+   "50": 300,
+   "200": 1000,
+   "800": 3000
+  },
+  "N_for_5pct_mean_error_by_sigma_y": {
+   "0.03": 30000,
+   "0.1": 10000,
+   "0.3": 3000,
+   "1.0": 1000,
+   "2.0": 1000
+  },
+  "N_for_5pct_mean_error_nonlinear": {
+   "SV": 1000,
+   "UNGM": 10000
+  },
+  "rel_rmse_T200_N1000": 0.0460430141,
+  "loglik_sd_T200_N1000": 0.5639785402
+ },
+ "notes": [],
+ "failed_or_negative": [],
+ "tables": [
+  "tables/a_local_level.csv",
+  "tables/a_summary.csv",
+  "tables/b_informativeness.csv",
+  "tables/b_kl.csv",
+  "tables/b_summary.csv",
+  "tables/c_nonlinear.csv",
+  "tables/c_summary.csv"
+ ]
+}
