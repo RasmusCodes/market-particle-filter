@@ -28,11 +28,11 @@ Most of what matters in markets is never observed directly: a company's underlyi
 
 The terminal below runs the same engine in your browser (a JavaScript port that draws the same random numbers as the Python package and reproduces its log-likelihoods to 13 digits). In the laboratory you can change the number of particles, the resampling rule and the noise, inject outliers or make two channels contradict each other, and step through the particle cloud, the weights, the resampling events and the genealogy of the particles. The other tabs hold the research results, the fair-value and demand applications on real data, and the mathematics.
 
-<link rel="stylesheet" href="/apps/market-particle-filter/css/mpf.css?v=20261129c">
+<link rel="stylesheet" href="/apps/market-particle-filter/css/mpf.css?v=20261201a">
 
 <div id="mpf-app" class="mpf mpf-embed" data-hash="off"><p class="mpf-loading">Loading the terminal...</p></div>
 
-<script type="module" src="/apps/market-particle-filter/js/app.js?v=20261129c"></script>
+<script type="module" src="/apps/market-particle-filter/js/app.js?v=20261201a"></script>
 
 ## What I found
 
