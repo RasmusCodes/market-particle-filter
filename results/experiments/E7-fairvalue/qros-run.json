@@ -17,7 +17,9 @@
   "language": "python",
   "python": "3.12.10",
   "numpy": "2.5.5",
-  "pandas": "3.1.1"
+  "pandas": "3.1.1",
+  "commit": "a1335d444fe62f8e42c81c0b5121e56cec32ee56",
+  "dirty": true
  },
  "params": {
   "quick": false,
@@ -29,83 +31,241 @@
   "test_start": "2019-01-01",
   "companies": 53,
   "fit": {
-   "loglik": 41643.1864533193,
-   "iterations": 900,
-   "converged": false,
+   "loglik": 41730.5490219948,
+   "iterations": 2700,
+   "passes": [
+    {
+     "pass": 0,
+     "start": "default",
+     "loglik": 41589.148062576,
+     "iterations": 900,
+     "half_life_weeks": 9.9588414293,
+     "cache_key": "792bdf2b2d126df2d09a",
+     "cached": true
+    },
+    {
+     "pass": 1,
+     "start": "previous pass",
+     "loglik": 41722.9772272655,
+     "iterations": 600,
+     "half_life_weeks": 8.8418454074,
+     "cache_key": "b24de5de9c9ea6426ceb",
+     "cached": true
+    },
+    {
+     "pass": 2,
+     "start": "previous pass",
+     "loglik": 41730.2707150698,
+     "iterations": 600,
+     "half_life_weeks": 8.9075426368,
+     "cache_key": "fdef0e89b8456f1b2e46",
+     "cached": true
+    },
+    {
+     "pass": 3,
+     "start": "previous pass",
+     "loglik": 41730.5490219948,
+     "iterations": 600,
+     "half_life_weeks": 8.9167614335,
+     "cache_key": "1bd40e776c76f6d0d3b6",
+     "cached": true
+    }
+   ],
+   "converged": true,
+   "convergence_rule": "a restart of the simplex gains less than 1.0 log-likelihood unit",
    "n_series": 51,
-   "source_run": "E7-fairvalue-20261129T163117-0eb879",
-   "cached": true,
-   "cache_key": "d4fc52721269b12e6f7b"
+   "cache_key": "1bd40e776c76f6d0d3b6"
   },
   "params": {
    "g": 0.0016014555,
-   "sigma_v": 0.0138475688,
+   "sigma_v": 0.0220961342,
    "innovations": "gaussian",
    "nu_v": 5.0,
    "jump_prob": 0.0,
    "jump_sd": 0.12,
-   "phi": 0.9845893224,
-   "sigma_m": 0.0430443435,
+   "phi": 0.9252092913,
+   "sigma_m": 0.0393178217,
    "price_family": "gaussian",
    "nu_m": 5.0,
-   "target_bias": -0.1325214245,
-   "psi": 0.9981424152,
-   "sigma_u": 0.0261763352,
-   "target_scale": 0.0046028666,
+   "target_bias": 0.133993708,
+   "psi": 0.9743204825,
+   "sigma_u": 0.0200541084,
+   "target_scale": 0.0,
    "target_family": "gaussian",
    "anchor_bias": {
-    "sales": 0.0088522246,
-    "earnings": -0.0039128221
+    "sales": -0.097564589,
+    "earnings": -0.1218910116
    },
    "anchor_scale": {
-    "sales": 0.0125609286,
-    "earnings": 0.4800354664
+    "sales": 9.06e-08,
+    "earnings": 0.4747613208
    },
    "anchor_family": "student_t",
    "nu_anchor": 4.0,
-   "psi_a": 0.9983452962,
-   "sigma_a": 0.0173889655,
+   "psi_a": 0.9965190485,
+   "sigma_a": 0.0150652687,
    "v0_sd": 0.3
   },
-  "half_life_weeks": 44.6309007236
+  "half_life_weeks": 8.9167614335,
+  "fund_source": "sec",
+  "params_compustat_fit": {
+   "g": 0.0016014555,
+   "sigma_v": 0.0144594931,
+   "innovations": "gaussian",
+   "nu_v": 5.0,
+   "jump_prob": 0.0,
+   "jump_sd": 0.12,
+   "phi": 0.9784612663,
+   "sigma_m": 0.0427588164,
+   "price_family": "gaussian",
+   "nu_m": 5.0,
+   "target_bias": 0.1417212069,
+   "psi": 0.9903468419,
+   "sigma_u": 0.0261369585,
+   "target_scale": 7.884e-07,
+   "target_family": "gaussian",
+   "anchor_bias": {
+    "sales": 0.0193228053,
+    "earnings": -0.0018775828
+   },
+   "anchor_scale": {
+    "sales": 7.566e-07,
+    "earnings": 0.4703296662
+   },
+   "anchor_family": "student_t",
+   "nu_anchor": 4.0,
+   "psi_a": 0.9979963872,
+   "sigma_a": 0.0180069372,
+   "v0_sd": 0.3
+  },
+  "training": {
+   "anchors_in_training_window": 1357,
+   "fit_passes": [
+    {
+     "pass": 0,
+     "start": "default",
+     "loglik": 41589.148062576,
+     "iterations": 900,
+     "half_life_weeks": 9.9588414293,
+     "cache_key": "792bdf2b2d126df2d09a",
+     "cached": true
+    },
+    {
+     "pass": 1,
+     "start": "previous pass",
+     "loglik": 41722.9772272655,
+     "iterations": 600,
+     "half_life_weeks": 8.8418454074,
+     "cache_key": "b24de5de9c9ea6426ceb",
+     "cached": true
+    },
+    {
+     "pass": 2,
+     "start": "previous pass",
+     "loglik": 41730.2707150698,
+     "iterations": 600,
+     "half_life_weeks": 8.9075426368,
+     "cache_key": "fdef0e89b8456f1b2e46",
+     "cached": true
+    },
+    {
+     "pass": 3,
+     "start": "previous pass",
+     "loglik": 41730.5490219948,
+     "iterations": 600,
+     "half_life_weeks": 8.9167614335,
+     "cache_key": "1bd40e776c76f6d0d3b6",
+     "cached": true
+    }
+   ],
+   "anchors_in_training_window_compustat": 3060,
+   "half_life_weeks_compustat_fit": 31.8335954181,
+   "half_life_weeks_single_pass_compustat_fit": 44.6309007236,
+   "fit_passes_compustat": [
+    {
+     "pass": 0,
+     "start": "default",
+     "loglik": 41643.1864533193,
+     "iterations": 900,
+     "half_life_weeks": 44.6309007236,
+     "cache_key": "d4fc52721269b12e6f7b",
+     "cached": true
+    },
+    {
+     "pass": 1,
+     "start": "previous pass",
+     "loglik": 41717.5449028352,
+     "iterations": 600,
+     "half_life_weeks": 31.8169451415,
+     "cache_key": "ba67ce3fb1c03625dd26",
+     "cached": true
+    },
+    {
+     "pass": 2,
+     "start": "previous pass",
+     "loglik": 41717.5810789459,
+     "iterations": 600,
+     "half_life_weeks": 31.8335954181,
+     "cache_key": "0dc5b0da2c8c3b4325e4",
+     "cached": true
+    }
+   ],
+   "converged_compustat": true,
+   "loglik_sec_data": {
+    "fit on SEC data": 41730.5490219948,
+    "fit on Compustat data": 41495.4321849686
+   },
+   "loglik_compustat_data": {
+    "fit on SEC data": 41188.5550290516,
+    "fit on Compustat data": 41717.5810789459
+   }
+  }
  },
  "data": [
   {
    "dataset": "prices",
-   "source": "WRDS (Compustat secd/fundq, I/B/E/S ptgsumu)",
+   "source": "WRDS Compustat secd",
    "license": "licensed",
-   "timestamp_basis": "exchange_close / compustat_rdq / ibes_statpers",
+   "timestamp_basis": "exchange_close",
    "path": "data/obs/prices.parquet",
    "sha256": "fedc4956283ec05cfba2d4e41fffb26f9f8f0e4ce7427f6f65a3d99553b0784b"
   },
   {
-   "dataset": "fundamentals",
-   "source": "WRDS (Compustat secd/fundq, I/B/E/S ptgsumu)",
-   "license": "licensed",
-   "timestamp_basis": "exchange_close / compustat_rdq / ibes_statpers",
-   "path": "data/obs/fundamentals.parquet",
-   "sha256": "1512ca29557cd77198d29c21803312bc078b68d1033163c3a34fcb45c5dc2298"
-  },
-  {
    "dataset": "analyst_targets",
-   "source": "WRDS (Compustat secd/fundq, I/B/E/S ptgsumu)",
+   "source": "WRDS I/B/E/S ptgsumu",
    "license": "licensed",
-   "timestamp_basis": "exchange_close / compustat_rdq / ibes_statpers",
+   "timestamp_basis": "ibes_statpers",
    "path": "data/obs/analyst_targets.parquet",
    "sha256": "e81c230c8b10db2cb28c40ecf27c7fd7b46b18c61440d4c8bbd50a758687bcf4"
+  },
+  {
+   "dataset": "fundamentals_sec",
+   "source": "SEC EDGAR XBRL companyfacts (first reported)",
+   "license": "open",
+   "timestamp_basis": "sec_acceptance",
+   "path": "data/obs/fundamentals_sec.parquet",
+   "sha256": "d26be15f0df46a913be793817c98efbf451a4f8cc734b14edaed429673c1e602"
+  },
+  {
+   "dataset": "fundamentals",
+   "source": "WRDS Compustat fundq (comparison only)",
+   "license": "licensed",
+   "timestamp_basis": "compustat_rdq",
+   "path": "data/obs/fundamentals.parquet",
+   "sha256": "1512ca29557cd77198d29c21803312bc078b68d1033163c3a34fcb45c5dc2298"
   }
  ],
  "results": {
   "metrics": {
-   "crps13_all": 0.0863329532,
+   "crps13_all": 0.0873807113,
    "crps13_rw": 0.0805649592,
-   "dm_p13_all": 2.1e-09,
-   "ic13_gap": -0.0382754603,
-   "ic13_gap_t": -1.0425977853,
-   "half_life_weeks": 44.6309007236
+   "dm_p13_all": 1.12337e-05,
+   "ic13_gap": 0.0200544514,
+   "ic13_gap_t": 0.6648031338,
+   "half_life_weeks": 8.9167614335
   }
  },
  "seed": 20261127,
- "started_at": "2026-12-01T01:09:24Z",
- "finished_at": "2026-12-01T01:17:21Z"
+ "started_at": "2026-12-04T00:35:08Z",
+ "finished_at": "2026-12-04T00:53:19Z"
 }

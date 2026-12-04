@@ -454,7 +454,12 @@ const RESEARCH_VIEWS = {
       + `<h4>Does the value gap predict returns? (weekly rank IC, Newey-West t)</h4>` + table(s.ic || [],
         [{ label: "signal", key: "signal" }, { label: "h", key: "h", fmt: (v) => String(v) }, { label: "weeks", key: "n_weeks", fmt: (v) => String(v) }, { label: "mean IC", key: "mean_ic", fmt: (v) => v.toFixed(3) }, { label: "NW t", key: "nw_t", fmt: (v) => v.toFixed(2) }, { label: "IC > 0", key: "share_positive", fmt: (v) => pct(v, 0) }])
       + `<h4>Quintile spread (most minus least undervalued), 4-week holding</h4>` + table(s.spread || [],
-        [{ label: "signal", key: "signal" }, { label: "rebalances", key: "rebalances", fmt: (v) => String(v) }, { label: "gross / 4w", key: "gross_mean_4w", fmt: (v) => pct(v, 2) }, { label: "net of 40 bp", key: "net_mean_4w", fmt: (v) => pct(v, 2) }, { label: "t (gross)", key: "t_gross", fmt: (v) => v.toFixed(2) }, { label: "annualized net", key: "annualized_net", fmt: (v) => pct(v, 1) }]);
+        [{ label: "signal", key: "signal" }, { label: "rebalances", key: "rebalances", fmt: (v) => String(v) }, { label: "gross / 4w", key: "gross_mean_4w", fmt: (v) => pct(v, 2) }, { label: "net of 40 bp", key: "net_mean_4w", fmt: (v) => pct(v, 2) }, { label: "t (gross)", key: "t_gross", fmt: (v) => v.toFixed(2) }, { label: "annualized net", key: "annualized_net", fmt: (v) => pct(v, 1) }])
+      + (s.fundamentals_source_comparison ? `<h4>First-reported SEC fundamentals vs Compustat's stored values (frozen earlier run)</h4>` + table(s.fundamentals_source_comparison,
+        [{ label: "metric", key: "metric" }, { label: "SEC first reported", key: "sec_first_reported", fmt: (v) => v.toFixed(4) }, { label: "Compustat", key: "compustat_reference", fmt: (v) => v.toFixed(4) }]) : "")
+      + (s.parameter_sensitivity ? `<h4>The data or the estimate? Each variant vs price only, for both fundamentals sources and three parameter fits (13 weeks)</h4>` + table(s.parameter_sensitivity.filter((r) => r.h === 13),
+        [{ label: "fundamentals", key: "fundamentals" }, { label: "parameters", key: "parameters" }, { label: "variant", key: "variant" }, { label: "CRPS (13 weeks)", key: "crps", fmt: (v) => v.toFixed(4) },
+          { label: "− price only", key: "crps_diff_vs_price_only", fmt: (v) => v.toFixed(4) }, { label: "DM t", key: "dm_t", fmt: (v) => v.toFixed(2) }, { label: "p", key: "p_value", fmt: (v) => v.toFixed(3) }]) : "");
     host.append(tb);
   },
   "E9-credit": (host, D, P) => {
@@ -478,9 +483,13 @@ const RESEARCH_VIEWS = {
   },
   "E8-demand": (host, D) => {
     const tb = document.createElement("div");
-    tb.innerHTML = `<h4>Nowcasts of year-on-year revenue growth one week before each release, 2019-2026</h4>` + table(D.web.scores || [],
+    tb.innerHTML = `<h4>Nowcasts of year-on-year revenue growth (first-reported SEC values) the week before each first public disclosure, 2019-2026</h4>` + table(D.web.scores || [],
       [{ label: "variant", key: "variant" }, { label: "filter", key: "filter" }, { label: "n", key: "n", fmt: (v) => String(v) }, { label: "RMSE (pp)", key: "rmse_pp", fmt: (v) => v.toFixed(2) },
-        { label: "MAE (pp)", key: "mae_pp", fmt: (v) => v.toFixed(2) }, { label: "80% coverage", key: "coverage80", fmt: (v) => pct(v) }, { label: "DM t vs AR(1)", key: "dm_t_vs_ar1", fmt: (v) => v.toFixed(2) }, { label: "p", key: "p_vs_ar1", fmt: (v) => v.toFixed(3) }])
+        { label: "MAE (pp)", key: "mae_pp", fmt: (v) => v.toFixed(2) }, { label: "80% coverage", key: "coverage80", fmt: (v) => pct(v) }, { label: "DM t vs AR(1)", key: "dm_t_vs_ar1", fmt: (v) => v.toFixed(2) }, { label: "p", key: "p_vs_ar1", fmt: (v) => v.toFixed(3) },
+        { label: "p vs revenue only", key: "p_vs_revenue_only", fmt: (v) => v.toFixed(3) }])
+      + (D.web.source_comparison ? `<h4>The same evaluation on first-reported SEC values and on Compustat's stored values</h4>` + table(D.web.source_comparison,
+        [{ label: "variant", key: "variant" }, { label: "filter", key: "filter" }, { label: "RMSE, SEC (pp)", key: "rmse_pp_sec", fmt: (v) => v.toFixed(2) }, { label: "RMSE, Compustat (pp)", key: "rmse_pp_compustat", fmt: (v) => v.toFixed(2) },
+          { label: "p vs AR(1), SEC", key: "p_vs_ar1_sec", fmt: (v) => v.toFixed(3) }, { label: "p vs AR(1), Compustat", key: "p_vs_ar1_compustat", fmt: (v) => v.toFixed(3) }, { label: "n (SEC / Compustat)", get: (r) => `${r.n_sec ?? "–"} / ${r.n_compustat ?? "–"}` }]) : "")
       + `<h4>Calibration regressions (training window)</h4>` + table(D.web.calibration || [],
         [{ label: "channel", key: "channel" }, { label: "on", key: "on" }, { label: "slope", key: "slope", fmt: (v) => v.toFixed(3) }, { label: "residual sd", key: "resid_sd", fmt: (v) => v.toFixed(4) }, { label: "n", key: "n", fmt: (v) => String(v) }]);
     host.append(tb);
@@ -521,14 +530,19 @@ async function renderFairValue(panel) {
   const names = Object.keys(S);
   const fs = (D.summary.forecast_scores || []);
   const g = (v, h, c) => (fs.find((r) => r.variant === v && r.h === h) || {})[c];
+  const dRw = g("all channels", 13, "crps_diff_vs_rw"), pRw = g("all channels", 13, "p_value");
+  const verdict = dRw > 0 && pRw < 0.05 ? "the mean reversion it assumes did not show up in that period"
+    : dRw < 0 && pRw < 0.05 ? "better than the random walk, though no investment edge follows from that alone"
+      : "not significantly different from the random walk";
   panel.innerHTML = `
     <div class="mpf-note"><b>Read this first.</b> The fair value below is the latent value implied by the model's
     measurement equations (price with mean-reverting mispricing, analyst targets with a persistent optimism error,
-    sales and earnings anchors at the company's own trailing median multiples). It is not intrinsic value and not a
-    price target. Out of sample (2019-2026, 53 large caps) this model's 13-week price forecasts scored a CRPS of
-    ${num(g("all channels", 13, "crps"), 4)} against ${num(g("random walk", 13, "crps"), 4)} for a random walk, and
-    its 52-week 90% intervals covered ${pct(g("all channels", 52, "coverage90"), 0)}: the mean reversion it assumes did
-    not show up in that period. Use the posterior as a disciplined summary of what the channels say, not as a forecast.</div>
+    sales and earnings anchors at the company's own trailing median multiples, from revenue and net income as first
+    filed with the SEC). It is not intrinsic value and not a price target. Out of sample (2019-2026, 53 large caps)
+    this model's 13-week price forecasts scored a CRPS of ${num(g("all channels", 13, "crps"), 4)} against
+    ${num(g("random walk", 13, "crps"), 4)} for a random walk (DM p ${num(pRw, 3)}), and its 52-week 90% intervals
+    covered ${pct(g("all channels", 52, "coverage90"), 0)}: ${verdict}. Use the posterior as a disciplined summary of
+    what the channels say, not as a forecast.</div>
     <div class="mpf-row" style="margin:8px 0"><label for="fv-sel" class="mpf-muted">Company</label>
       <select id="fv-sel">${names.map((n) => `<option>${esc(n)}</option>`).join("")}</select>
       <span class="mpf-small mpf-muted" id="fv-asof"></span></div>
@@ -542,7 +556,8 @@ async function renderFairValue(panel) {
     </div>
     <p class="mpf-small mpf-muted">Prices: Compustat daily via WRDS, split-adjusted weekly closes shown for illustration. Analyst
     targets (I/B/E/S) enter the model but their values are not redistributed here. Anchor dots: the price at which the
-    stock would trade at its own trailing five-year median price/sales or price/earnings multiple.</p>`;
+    stock would trade at its own trailing five-year median price/sales or price/earnings multiple, using revenue and
+    net income as first filed with the SEC, from the 10-Q/10-K acceptance time.</p>`;
   const C = { fan: chart($("#fv-fan", panel), { height: 300, x: "time", y: "log", yLabel: "USD (log scale)" }),
     prob: chart($("#fv-prob", panel), { height: 210, x: "time", yDomain: [0, 1] }),
     hist: chart($("#fv-hist", panel), { height: 210, xLabel: "log(V / P)" }) };
@@ -574,7 +589,7 @@ async function renderFairValue(panel) {
       med: sc[`median_return_${h}w`], q05: sc[`q05_return_${h}w`], q95: sc[`q95_return_${h}w`] })),
     [{ label: "horizon", key: "h" }, { label: "P(fall >10%)", key: "d10", fmt: (v) => pct(v) }, { label: "P(fall >20%)", key: "d20", fmt: (v) => pct(v) }, { label: "P(fall >30%)", key: "d30", fmt: (v) => pct(v) },
       { label: "median return", key: "med", fmt: (v) => pct(v) }, { label: "5% – 95%", get: (r) => `${pct(r.q05, 0)} to ${pct(r.q95, 0)}` }]) +
-      `<p class="mpf-small mpf-muted">Model probabilities only: the out-of-sample tests above show this model's horizon forecasts lose to a random walk.</p>`;
+      `<p class="mpf-small mpf-muted">Model probabilities only: ${dRw > 0 && pRw < 0.05 ? "the out-of-sample tests above show this model's horizon forecasts lose to a random walk" : "they are not a forecast that has been shown to beat simpler ones"}.</p>`;
     $("#fv-sens", panel).innerHTML = table(s.sensitivity, [{ label: "variant", key: "variant" }, { label: "FV median", key: "fair_value_median", fmt: (v) => "$" + v.toFixed(2) },
       { label: "shift vs all", key: "shift_vs_all", fmt: (v) => pct(v, 1) }, { label: "50% interval", get: (r) => `$${num(r.ci50_low, 0)}–${num(r.ci50_high, 0)}` }, { label: "P(P < V)", key: "p_price_below_value", fmt: (v) => pct(v, 1) }]);
   };
@@ -592,10 +607,10 @@ async function renderDemand(panel) {
     <div class="mpf-row" style="margin:8px 0"><label for="dm-sel" class="mpf-muted">Company</label>
     <select id="dm-sel">${names.map((n) => `<option>${esc(n)}</option>`).join("")}</select></div>
     <div class="mpf-card"><h3>Latent demand growth (year on year) with reported revenue growth and the week-before nowcasts</h3><div id="dm-chart"></div>
-    <p class="mpf-small mpf-muted">Band: Kalman posterior ±2 sd of the weekly demand-growth state, all channels. Dots: reported YoY revenue growth (Compustat, at the report date); crosses: the nowcast made one week before each release.</p></div>
+    <p class="mpf-small mpf-muted">Band: Kalman posterior ±2 sd of the weekly demand-growth state, all channels. Dots: year-on-year revenue growth as first filed with the SEC (like for like), at its first public disclosure (the earnings announcement, or the 10-Q/10-K if that came first); crosses: the nowcast made the week before. The filter itself learns each quarter's revenue only when the 10-Q/10-K is accepted.</p></div>
     <div class="mpf-card" style="margin-top:12px"><h3>Scores</h3><div id="dm-scores"></div></div>`;
   const ch = chart($("#dm-chart", panel), { height: 300, x: "time", yFmt: (v) => (100 * v).toFixed(0) + "%" });
-  $("#dm-scores", panel).innerHTML = table(D.web.scores || [], [{ label: "variant", key: "variant" }, { label: "filter", key: "filter" }, { label: "RMSE (pp)", key: "rmse_pp", fmt: (v) => v.toFixed(2) }, { label: "80% coverage", key: "coverage80", fmt: (v) => pct(v) }, { label: "p vs AR(1)", key: "p_vs_ar1", fmt: (v) => v.toFixed(3) }]);
+  $("#dm-scores", panel).innerHTML = table(D.web.scores || [], [{ label: "variant", key: "variant" }, { label: "filter", key: "filter" }, { label: "RMSE (pp)", key: "rmse_pp", fmt: (v) => v.toFixed(2) }, { label: "80% coverage", key: "coverage80", fmt: (v) => pct(v) }, { label: "p vs AR(1)", key: "p_vs_ar1", fmt: (v) => v.toFixed(3) }, { label: "p vs revenue only", key: "p_vs_revenue_only", fmt: (v) => v.toFixed(3) }]);
   const draw = (tk) => {
     const t = tracks[tk], P = palette(panel), xs = t.dates.map(ms);
     const rel = t.releases;

@@ -7,7 +7,7 @@ import pytest
 
 from marketpf.core.bootstrap import BootstrapFilter, weighted_quantiles
 from marketpf.core.diagnostics import (ancestry, coalescence_lag, crps_gaussian, crps_weighted, diebold_mariano,
-                                       genealogy_smoother, loglik_summary, pit_test, unique_ancestors)
+                                       genealogy_smoother, holm_adjust, loglik_summary, pit_test, unique_ancestors)
 from marketpf.core.kalman import kalman_filter
 from marketpf.core.weights import DegenerateWeightsError
 from marketpf.models.linear_gaussian import LocalLevelModel
@@ -135,6 +135,16 @@ def test_weighted_quantiles_and_scores():
     assert pit_test(u)["ks_p"] > 0.01
     dm = diebold_mariano(rng.normal(0.5, 1, 300), rng.normal(0, 1, 300))
     assert dm["dm_stat"] > 3
+
+
+def test_holm_adjustment():
+    p = np.array([0.01, 0.04, 0.03, np.nan, 0.5])
+    adj = holm_adjust(p)
+    assert np.allclose(adj[[0, 1, 2, 4]], [0.04, 0.09, 0.09, 0.5]) and np.isnan(adj[3])
+    assert np.all(holm_adjust(np.full(3, 0.9)) == 1.0)                  # capped at 1
+    sm = pytest.importorskip("statsmodels.stats.multitest")
+    q = np.random.default_rng(3).random(12) ** 3
+    assert np.allclose(holm_adjust(q), sm.multipletests(q, method="holm")[1])
 
 
 @pytest.mark.compare

@@ -59,7 +59,7 @@ def build_inputs():
     u = load_universe()
     gv = next(r["gvkey"] for r in u["demand"] if r["ticker"] == "CREE")
     grid = weekly_grid("2018-01-05", "2026-11-27")
-    ps = PanelStore()
+    ps = PanelStore("compustat")          # debt (dlcq, dlttq) comes from Compustat quarterly balance sheets
     px = old_equity(gv, grid)
     T = len(grid)
 

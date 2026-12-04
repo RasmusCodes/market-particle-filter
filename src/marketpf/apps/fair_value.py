@@ -264,27 +264,83 @@ def _pack(p: FairValueParams) -> np.ndarray:
                      p.anchor_bias["sales"], p.anchor_bias["earnings"], lg(p.psi_a), math.log(p.sigma_a)])
 
 
-def fit_gaussian_mle(series: list, base: FairValueParams, maxiter: int = 400) -> tuple[FairValueParams, dict]:
+_WORKER_SERIES: list = []
+
+
+def _worker_init(series) -> None:
+    global _WORKER_SERIES
+    _WORKER_SERIES = series
+
+
+def _worker_logliks(args) -> list:
+    theta, idx, gbase = args
+    q = _unpack(theta, gbase)
+    return [run_kalman(*_series_args(_WORKER_SERIES[i], q)).loglik for i in idx]
+
+
+def _series_args(s, q):
+    lp, lt, an = s
+    return lp, q, lt, an
+
+
+def gaussian_version(base: FairValueParams) -> FairValueParams:
+    return replace(base, innovations="gaussian", price_family="gaussian", target_family="gaussian",
+                   anchor_family="gaussian", jump_prob=0.0)
+
+
+def pooled_loglik(series: list, p: FairValueParams) -> float:
+    """Sum of the exact Kalman log-likelihoods of the Gaussian version over the series (in series order)."""
+    q = gaussian_version(p)
+    tot = 0.0
+    for s in series:
+        tot += run_kalman(*_series_args(s, q)).loglik
+    return tot
+
+
+def fit_gaussian_mle(series: list, base: FairValueParams, maxiter: int = 400,
+                     workers: int = 1) -> tuple[FairValueParams, dict]:
     """Pooled maximum likelihood of the Gaussian version by the exact Kalman likelihood (prediction-error
-    decomposition), summed over the series in ``series`` = [(log_price, log_target, anchors), ...].
+    decomposition), summed over the series in ``series`` = [(log_price, log_target, anchors), ...], by Nelder-Mead
+    started at ``base``.
+
+    ``workers`` > 1 evaluates the companies' likelihoods in parallel processes; the per-series values are summed in
+    series order, so the objective, and therefore the whole optimization path, is identical to the serial one.
 
     The particle filter later runs the heavy-tailed version with these scales; estimating every parameter by
     noisy particle likelihoods would cost thousands of filter runs for little gain (see docs/math/09)."""
-    gbase = replace(base, innovations="gaussian", price_family="gaussian", target_family="gaussian",
-                    anchor_family="gaussian", jump_prob=0.0)
+    gbase = gaussian_version(base)
+    bad = (np.linalg.LinAlgError, ValueError, FloatingPointError, OverflowError)
+    pool = None
+    if workers > 1 and len(series) > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        w = min(workers, len(series))
+        chunks = [list(range(i, len(series), w)) for i in range(w)]
+        pool = ProcessPoolExecutor(max_workers=w, initializer=_worker_init, initargs=(series,))
 
     def nll(theta):
         try:
-            q = _unpack(theta, gbase)
+            if pool is None:
+                q = _unpack(theta, gbase)
+                tot = 0.0
+                for s in series:
+                    tot += run_kalman(*_series_args(s, q)).loglik
+                return -tot
+            ll = np.empty(len(series))
+            for idx, vals in zip(chunks, pool.map(_worker_logliks, [(theta, c, gbase) for c in chunks])):
+                ll[idx] = vals
             tot = 0.0
-            for lp, lt, an in series:
-                tot += run_kalman(lp, q, lt, an).loglik
+            for v in ll:                                   # same order of addition as the serial loop
+                tot += float(v)
             return -tot
-        except (np.linalg.LinAlgError, ValueError, FloatingPointError):
+        except bad:
             return 1e12
 
-    x0 = _pack(gbase)
-    r = optimize.minimize(nll, x0, method="Nelder-Mead", options={"maxiter": maxiter, "xatol": 1e-3, "fatol": 0.05})
+    try:
+        x0 = _pack(gbase)
+        r = optimize.minimize(nll, x0, method="Nelder-Mead", options={"maxiter": maxiter, "xatol": 1e-3, "fatol": 0.05})
+    finally:
+        if pool is not None:
+            pool.shutdown()
     fitted = _unpack(r.x, base)
     return fitted, {"loglik": float(-r.fun), "iterations": int(r.nit), "converged": bool(r.success),
                     "n_series": len(series)}

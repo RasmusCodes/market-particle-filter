@@ -32,6 +32,7 @@ TIMESTAMP_BASES = {
     "ibes_announcement": "I/B/E/S announcement date and time of the actual (ANNDATS + ANNTIMS, US Eastern)",
     "ibes_statpers": "I/B/E/S summary statistics date (STATPERS), taken as available at 23:59 ET that day",
     "compustat_rdq": "Compustat report date of quarterly earnings (RDQ); no time given, so 23:59 ET (next session)",
+    "sec_acceptance": "EDGAR acceptance time of the 10-Q/10-K that first reported the value (to the second, UTC)",
     "alfred_vintage": "ALFRED vintage date (the day the value was first published in FRED), 23:59 ET",
     "wikimedia_monthly": "monthly pageview total, complete after the month ends; taken as 00:00 UTC + 2 days",
     "french_library": "Ken French data library return; realized market fact, available at the daily close",

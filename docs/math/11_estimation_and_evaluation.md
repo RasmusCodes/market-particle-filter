@@ -19,12 +19,17 @@ Every filter here returns $\log \widehat{p}(y_{0:T-1} \mid \theta)$ as a sum of 
 1. **Chronological splits.** Parameters are estimated on an early window and frozen; scores are computed only on a
    later window (E6: 1963-2004 vs 2005-2026; E7: 2008-2015 vs 2019-2026; E8: 2005-2016 vs 2019-2026).
 2. **Point-in-time inputs.** Every real observation enters at its availability timestamp (section 1); vintages
-   (ALFRED) are first releases, not today's revised values; universes are formed at a fixed past date and keep the
-   companies that were later acquired or delisted.
+   (ALFRED) are first releases, not today's revised values; company fundamentals are the values first filed with
+   the SEC, from the filing's acceptance time, not a vendor's restated history; universes are formed at a fixed past
+   date and keep the companies that were later acquired or delisted. A forecast of a number is made before the
+   number's *first* public disclosure (an earnings announcement can precede the filing by weeks).
 3. **Simple baselines.** Random walk, AR(1), GARCH(1,1), EWMA: a model that cannot beat these out of sample has not
    earned its complexity.
 4. **Uncertainty.** Diebold-Mariano tests with Newey-West variances on date-averaged loss differences (losses of
    companies on the same date are correlated); replicate runs for Monte Carlo error; 90% or 80% interval coverage.
+   When several configurations are tested against the same baseline, Holm's step-down adjustment controls the
+   chance of any false "beats the baseline": sort the $m$ p-values, multiply the $k$-th smallest by $m-k+1$, keep
+   the running maximum (E8 tests ten configurations, so one p below 0.05 is roughly what chance alone delivers).
 5. **Costs.** Where a trading rule is evaluated (E7's value-gap quintile spread) it is reported gross and after 40 bp
    per rebalance.
 6. **Failures are results.** Each experiment lists what did not work and any model revision made after a

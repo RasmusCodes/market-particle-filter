@@ -148,3 +148,23 @@ def diebold_mariano(loss_a: np.ndarray, loss_b: np.ndarray, h: int = 1) -> dict:
     stat = dm / math.sqrt(lrv / n) if lrv > 0 else float("nan")
     p = 2 * (1 - stats.t.cdf(abs(stat), df=n - 1))
     return {"n": int(n), "mean_diff": float(dm), "dm_stat": float(stat), "p_value": float(p)}
+
+
+def holm_adjust(p) -> np.ndarray:
+    """Holm step-down adjusted p-values (family-wise error rate) for m tests; NaN entries are ignored.
+
+    Sort the m p-values ascending, multiply the k-th smallest by (m - k + 1), enforce monotonicity, cap at 1.
+    Rejecting every adjusted p below alpha controls the probability of any false rejection at alpha."""
+    p = np.asarray(p, float)
+    out = np.full(p.shape, np.nan)
+    ok = np.isfinite(p)
+    m = int(ok.sum())
+    if m == 0:
+        return out
+    pv = p[ok]
+    order = np.argsort(pv, kind="stable")
+    adj = np.minimum(1.0, np.maximum.accumulate((m - np.arange(m)) * pv[order]))
+    res = np.empty(m)
+    res[order] = adj
+    out[ok] = res
+    return out

@@ -98,6 +98,21 @@ def test_fair_value_mle_runs_on_small_problem():
         series.append((lp, tgt, an))
     fitted, info = fv.fit_gaussian_mle(series, fv.FairValueParams(g=0.0), maxiter=60)
     assert np.isfinite(info["loglik"]) and 0 < fitted.phi < 1 and fitted.sigma_v > 0
+    assert info["loglik"] == pytest.approx(fv.pooled_loglik(series, fitted), abs=1e-9)
+    # a restart from the end point can only improve the likelihood
+    again, info2 = fv.fit_gaussian_mle(series, fitted, maxiter=30)
+    assert info2["loglik"] >= info["loglik"] - 1e-9
+
+
+def test_fair_value_mle_parallel_path_is_identical():
+    from marketpf.experiments.e5_fusion import TRUE, simulate_world
+    series = []
+    for s in range(3):
+        v, m, lp, tgt, an = simulate_world(TRUE, 150, np.random.default_rng(20 + s))
+        series.append((lp, tgt, an))
+    a, ia = fv.fit_gaussian_mle(series, fv.FairValueParams(g=0.0), maxiter=25, workers=1)
+    b, ib = fv.fit_gaussian_mle(series, fv.FairValueParams(g=0.0), maxiter=25, workers=2)
+    assert ia["loglik"] == ib["loglik"] and a.to_dict() == b.to_dict()     # same optimization path, bit for bit
 
 
 def test_demand_model_layout_and_nowcast_lags():
@@ -123,12 +138,26 @@ def test_mathdoc_renders_mathml():
 @pytest.mark.data
 def test_real_observation_tables_have_no_lookahead():
     from marketpf.data import store
-    for name in ["prices", "fundamentals", "analyst_targets", "analyst_eps", "eps_actuals", "industry", "alt_attention", "market_return"]:
+    for name in ["prices", "fundamentals", "fundamentals_sec", "analyst_targets", "analyst_eps", "eps_actuals",
+                 "industry", "alt_attention", "market_return"]:
         if not store.available(name):
             continue
         o = store.load_obs(name)
         assert (o["available_time"] >= o["source_time"] - pd.Timedelta(days=1)).all(), name
         assert set(o["license"]) <= {"open", "licensed"}
+
+
+@pytest.mark.data
+def test_sec_first_prints_are_unique_per_quarter():
+    from marketpf.data import store
+    if not store.available("fundamentals_sec"):
+        pytest.skip("SEC fundamentals not built")
+    o = store.load_obs("fundamentals_sec")
+    rev = o[o["series"] == "revenue"]
+    assert not rev.duplicated(["entity", "source_time"]).any()       # one first print per company-quarter
+    assert (rev["value"] > 0).all() and (rev["timestamp_basis"] == "sec_acceptance").all()
+    lag = (rev["available_time"] - rev["source_time"]).dt.days
+    assert lag.median() < 60                                        # most 10-Qs within ~40-45 days of quarter end
 
 
 @pytest.mark.data

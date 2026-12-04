@@ -33,13 +33,27 @@ def step_of(available: pd.Series, grid: pd.DatetimeIndex) -> np.ndarray:
     return np.searchsorted(grid.values, pd.to_datetime(available, utc=True).values, side="left")
 
 
-class PanelStore:
-    """Loads the observation tables once and serves per-company weekly series."""
+FUND_SERIES = {"compustat": {"sales": "saleq", "earnings": "niq"},          # latest stored values, RDQ timing
+               "sec": {"sales": "revenue", "earnings": "net_income"}}         # first reported, filing acceptance
 
-    def __init__(self):
+
+class PanelStore:
+    """Loads the observation tables once and serves per-company weekly series.
+
+    ``fund_source`` picks the fundamentals: 'sec' (first-reported XBRL values, available at the 10-Q/10-K acceptance
+    time; strictly point in time) or 'compustat' (Compustat's stored values at the earnings report date, which can
+    include later restatements)."""
+
+    def __init__(self, fund_source: str = "sec"):
+        if fund_source not in FUND_SERIES:
+            raise ValueError(f"fund_source must be one of {list(FUND_SERIES)}")
+        self.fund_source = fund_source
         self.prices = store.load_obs("prices")
-        self.fund = store.load_obs("fundamentals")
+        self.fund = store.load_obs("fundamentals_sec" if fund_source == "sec" else "fundamentals")
         self.targets = store.load_obs("analyst_targets") if store.available("analyst_targets") else None
+
+    def series(self, kind: str) -> str:
+        return FUND_SERIES[self.fund_source][kind]
 
     def weekly_prices(self, gvkey: str, grid: pd.DatetimeIndex) -> pd.DataFrame:
         p = self.prices[self.prices["entity"] == gvkey]
@@ -127,8 +141,8 @@ def anchor_series(px: pd.DataFrame, events: pd.DataFrame, grid: pd.DatetimeIndex
 
 def build_company(ps: PanelStore, gvkey: str, grid: pd.DatetimeIndex) -> dict:
     px = ps.weekly_prices(gvkey, grid)
-    sales = ps.ttm_events(gvkey, "saleq")
-    earn = ps.ttm_events(gvkey, "niq")
+    sales = ps.ttm_events(gvkey, ps.series("sales"))
+    earn = ps.ttm_events(gvkey, ps.series("earnings"))
     return {"gvkey": gvkey, "px": px, "log_target": ps.weekly_targets(gvkey, grid, px),
             "anchors": {"sales": anchor_series(px, sales, grid), "earnings": anchor_series(px, earn, grid, positive_only=True)}}
 

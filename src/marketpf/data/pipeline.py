@@ -239,5 +239,87 @@ def fetch_french() -> None:
     print(f"french: {len(df):,} days, {df['date'].min().date()} .. {df['date'].max().date()}")
 
 
+def fetch_sec() -> None:
+    """First-reported revenue and net income from EDGAR XBRL for both panels, and a comparison with Compustat."""
+    from marketpf.data import sec
+    u = load_universe()
+    firms = pd.DataFrame(u["fair_value"] + u["demand"]).drop_duplicates("gvkey")
+    firms = firms[firms["gvkey"].notna() & firms["cik"].notna()]
+    obs, log = sec.build_observations(firms)
+    store.save_obs(obs, "fundamentals_sec", "sec.companyfacts", "open",
+                   "first-reported quarterly revenue and net income (XBRL), available at filing acceptance")
+    log.to_csv(store.raw_dir("sec") / "build_log.csv", index=False)
+    rev = log[log["series"] == "revenue"]
+    print(f"sec: {len(firms)} companies, revenue for {int((rev['quarters'] > 0).sum())}, "
+          f"{int(rev['quarters'].sum())} quarters ({int(rev.get('derived_q4', pd.Series(dtype=float)).sum())} derived Q4)")
+    sec_quality(obs)
+
+
+def sec_quality(obs: pd.DataFrame | None = None) -> None:
+    """Compare the stored SEC first prints with Compustat (reads data/obs only; rewrites nothing in it)."""
+    u = load_universe()
+    firms = pd.DataFrame(u["fair_value"] + u["demand"]).drop_duplicates("gvkey")
+    firms = firms[firms["gvkey"].notna() & firms["cik"].notna()]
+    if obs is None:
+        obs = store.load_obs("fundamentals_sec")
+    if store.available("fundamentals"):
+        cmp = compare_with_compustat(obs)
+        fin = set(firms.loc[firms["naics"].astype(str).str.startswith("52"), "gvkey"])
+        cmp["financial"] = cmp["entity"].isin(fin)        # banks/insurers: XBRL and Compustat define revenue differently
+        cmp["ticker"] = cmp["entity"].map(dict(zip(firms["gvkey"], firms["ticker"])))
+        # row level stays local: SEC value x (1 + rel_diff) would reproduce Compustat's licensed values
+        local = store.data_dir() / "derived"
+        local.mkdir(parents=True, exist_ok=True)
+        cmp.to_parquet(local / "sec_vs_compustat_revenue.parquet", index=False)
+        out = REPO / "results" / "data_quality"
+        out.mkdir(parents=True, exist_ok=True)
+        for old in out.glob("sec_vs_compustat_revenue.csv"):
+            old.unlink()
+        summary = sec_comparison_summary(cmp)
+        summary["overall"].to_csv(out / "sec_vs_compustat_summary.csv", index=False, lineterminator="\n")
+        summary["by_year"].to_csv(out / "sec_vs_compustat_by_year.csv", index=False, lineterminator="\n")
+        summary["by_company"].to_csv(out / "sec_vs_compustat_by_company.csv", index=False, lineterminator="\n")
+        d = cmp.loc[~cmp["financial"], "rel_diff"].abs()
+        print(f"sec vs compustat revenue (non-financial): {len(d)} matched quarters; |diff| <= 0.5%: "
+              f"{(d <= 0.005).mean():.1%}, <= 2%: {(d <= 0.02).mean():.1%}, > 5%: {(d > 0.05).mean():.1%}")
+
+
+def sec_comparison_summary(cmp: pd.DataFrame) -> dict:
+    """Aggregate agreement statistics (publishable; no row-level values)."""
+    def stats_(g):
+        d = g["rel_diff"].abs()
+        return pd.Series({"quarters": int(len(g)), "share_within_0.5pct": float((d <= 0.005).mean()),
+                          "share_within_2pct": float((d <= 0.02).mean()), "share_above_5pct": float((d > 0.05).mean()),
+                          "median_filing_lag_vs_report_date_days": float(g["sec_lag_days_vs_rdq"].median()),
+                          "share_derived_q4": float(g["derived"].fillna("").astype(str).str.len().gt(0).mean())})
+    grp = cmp.assign(group=np.where(cmp["financial"], "banks and insurers", "non-financial"))
+    overall = grp.groupby("group").apply(stats_, include_groups=False).reset_index()
+    nf = grp[~grp["financial"]].assign(year=lambda x: x["period_end"].str[:4])
+    by_year = nf.groupby("year").apply(stats_, include_groups=False).reset_index()
+    by_company = grp.groupby(["ticker", "group"]).apply(stats_, include_groups=False).reset_index()
+    by_company = by_company.sort_values(["share_above_5pct", "ticker"], ascending=[False, True])
+    out = {"overall": overall, "by_year": by_year, "by_company": by_company}
+    for df in out.values():
+        df["quarters"] = df["quarters"].astype(int)
+    return out
+
+
+def compare_with_compustat(sec_obs: pd.DataFrame) -> pd.DataFrame:
+    """Match first-reported SEC revenue with Compustat saleq by company and period end (within 10 days)."""
+    comp = store.load_obs("fundamentals")
+    c = comp[comp["series"] == "saleq"][["entity", "source_time", "value", "available_time"]].rename(
+        columns={"value": "compustat", "available_time": "compustat_available"})
+    s = sec_obs[sec_obs["series"] == "revenue"][["entity", "source_time", "value", "available_time", "vintage"]].rename(
+        columns={"value": "sec_first_reported", "available_time": "sec_available", "vintage": "derived"})
+    c["entity"] = c["entity"].astype(object).astype(str)       # the two tables use different string dtypes
+    s["entity"] = s["entity"].astype(object).astype(str)
+    m = pd.merge_asof(s.sort_values("source_time"), c.sort_values("source_time"), on="source_time", by="entity",
+                      tolerance=pd.Timedelta(days=10), direction="nearest").dropna(subset=["compustat"])
+    m["rel_diff"] = m["compustat"] / m["sec_first_reported"] - 1.0
+    m["sec_lag_days_vs_rdq"] = (m["sec_available"] - m["compustat_available"]).dt.total_seconds() / 86400
+    m["period_end"] = m["source_time"].dt.strftime("%Y-%m-%d")
+    return m[["entity", "period_end", "rel_diff", "sec_lag_days_vs_rdq", "derived"]]
+
+
 STAGES = {"universe": universe, "wrds": pull_wrds, "alfred": fetch_alfred, "wiki": fetch_wiki, "french": fetch_french,
-          "build": build_wrds_observations}
+          "build": build_wrds_observations, "sec": fetch_sec, "sec_quality": sec_quality}

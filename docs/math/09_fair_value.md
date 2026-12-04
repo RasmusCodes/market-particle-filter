@@ -51,6 +51,23 @@ The scales, persistences and biases are estimated by maximizing the exact Kalman
 pooled over companies, on 2008-2015 only. The particle filter then runs the heavy-tailed version (Student-t
 mispricing, target and anchor errors) with those scales.
 
+The optimizer matters here. Nelder-Mead on the 13 transformed parameters creeps along a long ridge in which the
+mispricing persistence $\phi$ trades off against the fair-value and mispricing scales $\sigma_v$, $\sigma_m$: one
+900-iteration pass on the first-reported data stopped 134 log-likelihood units short of where restarting the
+simplex from its end point leads, with a different $\phi$. E7 therefore restarts the simplex from the best point
+(600 iterations each) until a restart gains less than one unit, caches every pass, and evaluates the companies'
+likelihoods in parallel processes whose per-company values are summed in a fixed order, so the optimization path is
+identical to the serial one. The persistence decides what the model predicts: the forecast pulls the price toward
+$\mathbb{E}[v_t]$ at rate $1 - \phi^h$, so a half-life of 32 weeks and one of 9 weeks give very different
+13-week forecasts from the same posterior.
+
+What the data say about $\phi$ depends on the anchors. On 2008-2015, Compustat's history (3,060 anchor observations)
+puts the half-life at 32 weeks and the SEC first prints (1,357 anchors, because XBRL filing starts in 2009-2011) at
+9 weeks, and each data set prefers its own estimate by more than 200 log-likelihood units. Under the slow estimate the
+extra channels improve the model's 13-week forecasts, under the fast one they worsen them, whichever data source
+supplies the anchors in the test window (E7, table `parameter_sensitivity`). The channel value is therefore a
+property of the fitted dynamics, not of the data's quality, and neither version beats a random walk.
+
 The *testable* implication of the model is its price forecast: $\mathbb{E}[p_{t+h}] = (1 - \phi^h)\,\mathbb{E}[v_t] + \phi^h p_t + g h$
 with variance $(1-\phi^h)^2 \mathrm{Var}(v_t) + h \sigma_v^2 + \sigma_m^2 (1 - \phi^{2h})/(1 - \phi^2)$. E7 scores it out of
 sample (2019-2026) against a random walk, and checks whether the value gap ranks future returns. Read the showcase

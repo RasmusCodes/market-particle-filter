@@ -1,0 +1,6 @@
+variant,filter,rmse_pp_sec,rmse_pp_compustat,p_vs_ar1_sec,p_vs_ar1_compustat,p_vs_revenue_only_sec,p_vs_revenue_only_compustat,n_sec,n_compustat
+all channels,Kalman,18.295276,19.54486,0.56544651,0.67914019,6.0792367e-05,8.7680068e-06,1197,1197
+revenue only,Kalman,18.652432,20.049272,0.86002781,0.63584135,,,1197,1197
+all channels,particle (Student-t channels),17.910553,18.687932,0.17546532,0.12095337,0.35994137,0.16453363,1197,1197
+"AR(1), history only",baseline,18.498552,19.674607,,,0.86002781,0.63584135,1197,1197
+random walk (last YoY),baseline,18.96632,20.485485,0.61670919,0.17409718,0.50042625,0.28029945,1197,1197

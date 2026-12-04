@@ -5,7 +5,8 @@ State (weekly):  d_t = mu + rho (d_{t-1} - mu) + sigma eps_t          year-on-ye
 Channels (each a linear functional of the state path, with its own delay and noise; docs/math/08):
 
     revenue        company's quarterly YoY revenue growth = average of d over the 13 weeks of the fiscal quarter,
-                   published at the report date (Compustat RDQ): a *delayed, temporally aggregated* observation
+                   first-reported in the 10-Q/10-K and available at its acceptance time (SEC; Compustat RDQ in the
+                   comparison run): a *delayed, temporally aggregated* observation
     industry       first-release industrial production YoY of the company's NAICS industry (ALFRED) = a + b x
                    average of d over the month, published ~2-3 weeks after the month
     peers          median YoY revenue growth of same-industry companies reporting that week = a + b x average of d

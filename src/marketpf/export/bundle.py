@@ -36,7 +36,13 @@ NOT_PUBLISHED = {"E7-fairvalue": set(), "E8-demand": set()}
 DESCRIPTIONS = {
     "a_summary": "summary by setting", "b_summary": "summary by setting", "c_summary": "summary by setting",
     "summary": "summary by setting", "oos_scores": "out-of-sample scores by model", "forecast_scores": "forecast scores by variant and horizon",
-    "scores": "nowcast scores by variant", "nowcasts": "every nowcast with its realized value",
+    "scores": "nowcast scores by variant (SEC first-reported revenue)",
+    "nowcasts": "every nowcast with its realized value (SEC first-reported revenue)",
+    "scores_compustat": "nowcast scores by variant (Compustat stored revenue, comparison)",
+    "nowcasts_compustat": "every nowcast with its realized value (Compustat stored revenue, comparison)",
+    "calibration_regressions_compustat": "channel calibration regressions (Compustat stored revenue, comparison)",
+    "fundamentals_source_comparison": "first-reported SEC values vs Compustat stored values: the same scores side by side",
+    "parameter_sensitivity": "each variant vs price only for both fundamentals sources and both parameter fits",
     "value_gap_ic": "rank information coefficients", "value_gap_spread": "quintile spread returns",
     "parameters": "estimated parameters", "calibration_regressions": "channel calibration regressions",
 }
@@ -44,6 +50,7 @@ DESCRIPTIONS = {
 DATASETS = [
     ("prices", "Compustat daily security file (comp.secd) via WRDS", "licensed", "exchange_close"),
     ("fundamentals", "Compustat quarterly fundamentals (comp.fundq) via WRDS", "licensed", "compustat_rdq"),
+    ("fundamentals_sec", "SEC EDGAR XBRL company facts: first-reported quarterly revenue and net income", "open", "sec_acceptance"),
     ("analyst_targets", "I/B/E/S price-target summary (ibes.ptgsumu) via WRDS", "licensed", "ibes_statpers"),
     ("analyst_eps", "I/B/E/S EPS consensus summary (ibes.statsumu_epsus) via WRDS", "licensed", "ibes_statpers"),
     ("eps_actuals", "I/B/E/S EPS actuals (ibes.actu_epsus) via WRDS", "licensed", "ibes_announcement"),
@@ -116,7 +123,7 @@ def project_metadata(index: list[dict]) -> dict:
         "category": "research_tools",
         "summary": "Nonlinear Bayesian state-estimation laboratory for financial markets: sequential Monte Carlo from "
                    "scratch, Kalman-family comparisons, timestamped multi-channel data, probabilistic fair value and "
-                   "demand nowcasting, eight research experiments.",
+                   "demand nowcasting, nine research experiments.",
         "repository": "https://github.com/RasmusCodes/market-particle-filter",
         "homepage": "https://rasmuscodes.github.io/projects/market-particle-filter/",
         "license": "MIT", "languages": ["Python", "JavaScript"],
@@ -137,9 +144,9 @@ def write_rts(index: list[dict]) -> None:
     lines = ["# RTS quant terminal manifest (optional). See quant-terminal/sdk/rts_sdk.py.",
              'name: "Market Particle Filter"', 'category: "research_tools"',
              'summary: "Particle filters from scratch vs Kalman filters; latent volatility, fair value and demand from '
-             'timestamped multi-channel data; eight experiments with stated out-of-sample results."',
+             'timestamped multi-channel data; nine experiments with stated out-of-sample results."',
              'companies: ["NVDA", "NFLX", "AAOI", "MSFT"]',
-             'data_sources: ["WRDS Compustat", "WRDS I/B/E/S", "ALFRED", "Ken French data library", "Wikimedia pageviews"]',
+             'data_sources: ["SEC EDGAR XBRL", "WRDS Compustat", "WRDS I/B/E/S", "ALFRED", "Ken French data library", "Wikimedia pageviews"]',
              'outputs: ["results/index.json", "results/rts_experiments.json", "web/data/manifest.json"]']
     (REPO / "rts.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
     items = []

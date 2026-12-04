@@ -1,0 +1,8 @@
+metric,sec_first_reported,compustat_reference
+"CRPS, price only, 13 weeks",0.085896574,0.089292224
+"CRPS, all channels, 13 weeks",0.087380711,0.086332953
+"CRPS, random walk, 13 weeks",0.080564959,0.080564959
+"CRPS, all channels, 52 weeks",0.17704429,0.19001115
+"90% coverage, all channels, 52 weeks",0.76121238,0.8163789
+"rank IC of the value gap, 13 weeks",0.020054451,-0.03827546
+"mispricing half-life, weeks",8.9167614,44.630901

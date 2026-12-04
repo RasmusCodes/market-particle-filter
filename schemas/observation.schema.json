@@ -15,8 +15,8 @@
     "vintage": {"type": "string", "description": "vintage date for revised series (ALFRED), else empty"},
     "source": {"type": "string", "description": "provider, e.g. wrds.comp.fundq, alfred, french, wikimedia"},
     "source_ref": {"type": "string", "description": "key that finds the record again in its source"},
-    "timestamp_basis": {"enum": ["exchange_close", "ibes_announcement", "ibes_statpers", "compustat_rdq", "alfred_vintage",
-                                 "wikimedia_monthly", "french_library", "synthetic"]},
+    "timestamp_basis": {"enum": ["exchange_close", "ibes_announcement", "ibes_statpers", "compustat_rdq", "sec_acceptance",
+                                 "alfred_vintage", "wikimedia_monthly", "french_library", "synthetic"]},
     "license": {"enum": ["open", "licensed"]}
   }
 }

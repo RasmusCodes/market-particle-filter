@@ -40,14 +40,19 @@ around a company mean, observed through six channels:
 
 | channel | measurement | timing |
 |---|---|---|
-| reported revenue growth | average of $d$ over the 13 weeks of the fiscal quarter | report date (Compustat RDQ), 1-16 weeks after the quarter |
+| reported revenue growth | average of $d$ over the 13 weeks of the fiscal quarter | first-reported value at the 10-Q/10-K acceptance (SEC), 1-16 weeks after the quarter |
 | industry production growth | $a + b \cdot$ (average of $d$ over the month) | ALFRED first release, ~2-3 weeks after the month |
-| peers' revenue growth | $a + b \cdot$ (average of $d$ over their quarter) | peers' report dates |
+| peers' revenue growth | $a + b \cdot$ (average of $d$ over their quarter) | peers' filing times |
 | EPS-consensus revisions / price | $b (d_t - d_{t-4})$ | monthly I/B/E/S snapshot |
 | Wikipedia attention growth | $a + b \cdot$ (average of $d$ over the month) | month end + 2 days |
 | weekly excess stock return | $b (d_t - d_{t-1})$ | weekly close |
 
 Loadings and noise scales come from regressions on a training window only. The nowcast of a quarter's revenue
-growth one week before its release is the posterior mean of the revenue channel's signal at that step.
+growth is the posterior mean of the revenue channel's signal at the step before the number's first public
+disclosure: the earnings announcement when it precedes the filing (it usually does, by a median of about six
+days and up to several weeks), otherwise the filing. If the delay from quarter end to that step is $L$ weeks, the
+quarter's 13 weeks sit at lags $L-1, \dots, L+11$ of the state at the origin, so the nowcast is
+$\tfrac{1}{13}\sum_{l=L-1}^{L+11} \mathbb{E}[d_{o-l} \mid y_{1:o}]$, a smoothing quantity that the Kalman filter
+computes exactly through the augmented state and the particle filter only through its particles' ancestry.
 
 **Code:** `src/marketpf/models/credit.py`, `models/multichannel.py`, `apps/demand.py`, `experiments/e8_demand.py`.

@@ -1,10 +1,10 @@
 {
  "schema": "marketpf.experiment-result/1",
  "experiment_id": "E7-fairvalue",
- "run_id": "E7-fairvalue-20261201T010924-24a17b",
+ "run_id": "E7-fairvalue-20261204T003508-455d38",
  "title": "Probabilistic fair value on 53 large caps",
  "question": "On real data, do analyst targets and fundamental anchors improve the fair-value posterior's forecasts of future prices, and does the estimated value gap predict returns out of sample?",
- "method": "weekly point-in-time panel 2003-2026 (Compustat, I/B/E/S); pooled Gaussian MLE on 2008-2015; Kalman and heavy-tailed particle filters; test 2019-2026: CRPS/log score/coverage vs random walk with DM tests, rank ICs and quintile spreads after costs",
+ "method": "weekly point-in-time panel 2003-2026 (Compustat prices, I/B/E/S targets, first-reported SEC XBRL fundamentals); pooled Gaussian MLE on 2008-2015; Kalman and heavy-tailed particle filters; test 2019-2026: CRPS/log score/coverage vs random walk with DM tests, rank ICs and quintile spreads after costs",
  "expectation": "Calibrated intervals are achievable; beating a random walk on price forecasts or finding a robust value-gap return premium is unlikely.",
  "data_class": "historical",
  "tags": [
@@ -20,7 +20,9 @@
   "language": "python",
   "python": "3.12.10",
   "numpy": "2.5.5",
-  "pandas": "3.1.1"
+  "pandas": "3.1.1",
+  "commit": "a1335d444fe62f8e42c81c0b5121e56cec32ee56",
+  "dirty": true
  },
  "config": {
   "quick": false,
@@ -32,85 +34,243 @@
   "test_start": "2019-01-01",
   "companies": 53,
   "fit": {
-   "loglik": 41643.1864533193,
-   "iterations": 900,
-   "converged": false,
+   "loglik": 41730.5490219948,
+   "iterations": 2700,
+   "passes": [
+    {
+     "pass": 0,
+     "start": "default",
+     "loglik": 41589.148062576,
+     "iterations": 900,
+     "half_life_weeks": 9.9588414293,
+     "cache_key": "792bdf2b2d126df2d09a",
+     "cached": true
+    },
+    {
+     "pass": 1,
+     "start": "previous pass",
+     "loglik": 41722.9772272655,
+     "iterations": 600,
+     "half_life_weeks": 8.8418454074,
+     "cache_key": "b24de5de9c9ea6426ceb",
+     "cached": true
+    },
+    {
+     "pass": 2,
+     "start": "previous pass",
+     "loglik": 41730.2707150698,
+     "iterations": 600,
+     "half_life_weeks": 8.9075426368,
+     "cache_key": "fdef0e89b8456f1b2e46",
+     "cached": true
+    },
+    {
+     "pass": 3,
+     "start": "previous pass",
+     "loglik": 41730.5490219948,
+     "iterations": 600,
+     "half_life_weeks": 8.9167614335,
+     "cache_key": "1bd40e776c76f6d0d3b6",
+     "cached": true
+    }
+   ],
+   "converged": true,
+   "convergence_rule": "a restart of the simplex gains less than 1.0 log-likelihood unit",
    "n_series": 51,
-   "source_run": "E7-fairvalue-20261129T163117-0eb879",
-   "cached": true,
-   "cache_key": "d4fc52721269b12e6f7b"
+   "cache_key": "1bd40e776c76f6d0d3b6"
   },
   "params": {
    "g": 0.0016014555,
-   "sigma_v": 0.0138475688,
+   "sigma_v": 0.0220961342,
    "innovations": "gaussian",
    "nu_v": 5.0,
    "jump_prob": 0.0,
    "jump_sd": 0.12,
-   "phi": 0.9845893224,
-   "sigma_m": 0.0430443435,
+   "phi": 0.9252092913,
+   "sigma_m": 0.0393178217,
    "price_family": "gaussian",
    "nu_m": 5.0,
-   "target_bias": -0.1325214245,
-   "psi": 0.9981424152,
-   "sigma_u": 0.0261763352,
-   "target_scale": 0.0046028666,
+   "target_bias": 0.133993708,
+   "psi": 0.9743204825,
+   "sigma_u": 0.0200541084,
+   "target_scale": 0.0,
    "target_family": "gaussian",
    "anchor_bias": {
-    "sales": 0.0088522246,
-    "earnings": -0.0039128221
+    "sales": -0.097564589,
+    "earnings": -0.1218910116
    },
    "anchor_scale": {
-    "sales": 0.0125609286,
-    "earnings": 0.4800354664
+    "sales": 9.06e-08,
+    "earnings": 0.4747613208
    },
    "anchor_family": "student_t",
    "nu_anchor": 4.0,
-   "psi_a": 0.9983452962,
-   "sigma_a": 0.0173889655,
+   "psi_a": 0.9965190485,
+   "sigma_a": 0.0150652687,
    "v0_sd": 0.3
   },
-  "half_life_weeks": 44.6309007236
+  "half_life_weeks": 8.9167614335,
+  "fund_source": "sec",
+  "params_compustat_fit": {
+   "g": 0.0016014555,
+   "sigma_v": 0.0144594931,
+   "innovations": "gaussian",
+   "nu_v": 5.0,
+   "jump_prob": 0.0,
+   "jump_sd": 0.12,
+   "phi": 0.9784612663,
+   "sigma_m": 0.0427588164,
+   "price_family": "gaussian",
+   "nu_m": 5.0,
+   "target_bias": 0.1417212069,
+   "psi": 0.9903468419,
+   "sigma_u": 0.0261369585,
+   "target_scale": 7.884e-07,
+   "target_family": "gaussian",
+   "anchor_bias": {
+    "sales": 0.0193228053,
+    "earnings": -0.0018775828
+   },
+   "anchor_scale": {
+    "sales": 7.566e-07,
+    "earnings": 0.4703296662
+   },
+   "anchor_family": "student_t",
+   "nu_anchor": 4.0,
+   "psi_a": 0.9979963872,
+   "sigma_a": 0.0180069372,
+   "v0_sd": 0.3
+  },
+  "training": {
+   "anchors_in_training_window": 1357,
+   "fit_passes": [
+    {
+     "pass": 0,
+     "start": "default",
+     "loglik": 41589.148062576,
+     "iterations": 900,
+     "half_life_weeks": 9.9588414293,
+     "cache_key": "792bdf2b2d126df2d09a",
+     "cached": true
+    },
+    {
+     "pass": 1,
+     "start": "previous pass",
+     "loglik": 41722.9772272655,
+     "iterations": 600,
+     "half_life_weeks": 8.8418454074,
+     "cache_key": "b24de5de9c9ea6426ceb",
+     "cached": true
+    },
+    {
+     "pass": 2,
+     "start": "previous pass",
+     "loglik": 41730.2707150698,
+     "iterations": 600,
+     "half_life_weeks": 8.9075426368,
+     "cache_key": "fdef0e89b8456f1b2e46",
+     "cached": true
+    },
+    {
+     "pass": 3,
+     "start": "previous pass",
+     "loglik": 41730.5490219948,
+     "iterations": 600,
+     "half_life_weeks": 8.9167614335,
+     "cache_key": "1bd40e776c76f6d0d3b6",
+     "cached": true
+    }
+   ],
+   "anchors_in_training_window_compustat": 3060,
+   "half_life_weeks_compustat_fit": 31.8335954181,
+   "half_life_weeks_single_pass_compustat_fit": 44.6309007236,
+   "fit_passes_compustat": [
+    {
+     "pass": 0,
+     "start": "default",
+     "loglik": 41643.1864533193,
+     "iterations": 900,
+     "half_life_weeks": 44.6309007236,
+     "cache_key": "d4fc52721269b12e6f7b",
+     "cached": true
+    },
+    {
+     "pass": 1,
+     "start": "previous pass",
+     "loglik": 41717.5449028352,
+     "iterations": 600,
+     "half_life_weeks": 31.8169451415,
+     "cache_key": "ba67ce3fb1c03625dd26",
+     "cached": true
+    },
+    {
+     "pass": 2,
+     "start": "previous pass",
+     "loglik": 41717.5810789459,
+     "iterations": 600,
+     "half_life_weeks": 31.8335954181,
+     "cache_key": "0dc5b0da2c8c3b4325e4",
+     "cached": true
+    }
+   ],
+   "converged_compustat": true,
+   "loglik_sec_data": {
+    "fit on SEC data": 41730.5490219948,
+    "fit on Compustat data": 41495.4321849686
+   },
+   "loglik_compustat_data": {
+    "fit on SEC data": 41188.5550290516,
+    "fit on Compustat data": 41717.5810789459
+   }
+  }
  },
- "config_hash": "8026f11475f656e2",
- "started_at": "2026-12-01T01:09:24Z",
- "finished_at": "2026-12-01T01:17:21Z",
- "runtime_seconds": 477.33,
+ "config_hash": "017db8f89711da23",
+ "started_at": "2026-12-04T00:35:08Z",
+ "finished_at": "2026-12-04T00:53:19Z",
+ "runtime_seconds": 1091.1,
  "data_provenance": [
   {
    "dataset": "prices",
-   "source": "WRDS (Compustat secd/fundq, I/B/E/S ptgsumu)",
+   "source": "WRDS Compustat secd",
    "license": "licensed",
-   "timestamp_basis": "exchange_close / compustat_rdq / ibes_statpers",
+   "timestamp_basis": "exchange_close",
    "path": "data/obs/prices.parquet",
    "sha256": "fedc4956283ec05cfba2d4e41fffb26f9f8f0e4ce7427f6f65a3d99553b0784b"
   },
   {
-   "dataset": "fundamentals",
-   "source": "WRDS (Compustat secd/fundq, I/B/E/S ptgsumu)",
-   "license": "licensed",
-   "timestamp_basis": "exchange_close / compustat_rdq / ibes_statpers",
-   "path": "data/obs/fundamentals.parquet",
-   "sha256": "1512ca29557cd77198d29c21803312bc078b68d1033163c3a34fcb45c5dc2298"
-  },
-  {
    "dataset": "analyst_targets",
-   "source": "WRDS (Compustat secd/fundq, I/B/E/S ptgsumu)",
+   "source": "WRDS I/B/E/S ptgsumu",
    "license": "licensed",
-   "timestamp_basis": "exchange_close / compustat_rdq / ibes_statpers",
+   "timestamp_basis": "ibes_statpers",
    "path": "data/obs/analyst_targets.parquet",
    "sha256": "e81c230c8b10db2cb28c40ecf27c7fd7b46b18c61440d4c8bbd50a758687bcf4"
+  },
+  {
+   "dataset": "fundamentals_sec",
+   "source": "SEC EDGAR XBRL companyfacts (first reported)",
+   "license": "open",
+   "timestamp_basis": "sec_acceptance",
+   "path": "data/obs/fundamentals_sec.parquet",
+   "sha256": "d26be15f0df46a913be793817c98efbf451a4f8cc734b14edaed429673c1e602"
+  },
+  {
+   "dataset": "fundamentals",
+   "source": "WRDS Compustat fundq (comparison only)",
+   "license": "licensed",
+   "timestamp_basis": "compustat_rdq",
+   "path": "data/obs/fundamentals.parquet",
+   "sha256": "1512ca29557cd77198d29c21803312bc078b68d1033163c3a34fcb45c5dc2298"
   }
  ],
  "answer": {
-  "text": "Fitted on 2008-2015, the model says mispricing has a half-life of 45 weeks. Out of sample (2019-2026, 53 companies) adding channels improves the model's own 13-week price forecasts: CRPS 0.0893 with price only, 0.0863 with targets and anchors (DM t -9.33, p 0.000; 52 weeks: 0.2027 vs 0.1900, p 0.000). As in the simulations of E5, that gain depends on modelling the anchors' persistent error: treated as white noise the same channels no longer improve on price alone (p 0.16). The heavy-tailed particle-filter version, run with the Gaussian fit's scales, forecasts worse than price alone (DM t +9.3): scales estimated for Gaussian errors do not carry over to Student-t errors. But no variant beats a random walk (0.0806 at 13 weeks; all channels worse, DM p 0.000): the mean reversion toward fair value that the 2008-2015 fit implies did not happen. 90% intervals cover 91% at 13 weeks but 82% at 52 (random walk 89%). The value gap does not rank future returns (13-week rank IC -0.038, Newey-West t -1.04); its quintile spread earned -8.3% a year after costs.",
+  "text": "Fitted on 2008-2015, the model says mispricing has a half-life of 9 weeks. Out of sample (2019-2026, 53 companies) adding channels worsens the model's own 13-week price forecasts: CRPS 0.0859 with price only, 0.0874 with targets and anchors (DM t 2.19, p 0.029; 52 weeks: 0.1769 vs 0.1770, p 0.900). The heavy-tailed particle-filter version, run with the Gaussian fit's scales, forecasts worse than price alone (DM t +11.5): scales estimated for Gaussian errors do not carry over to Student-t errors. No variant beats a random walk (0.0806 at 13 weeks; all channels worse, DM p 0.000): the mean reversion toward fair value that the 2008-2015 fit implies did not happen. 90% intervals cover 87% at 13 weeks and 76% at 52 (random walk 89%). The value gap does not rank future returns (13-week rank IC +0.020, Newey-West t 0.66); its quintile spread earned -4.7% a year after costs. The earlier published run (Compustat's stored values, one 900-iteration Nelder-Mead pass, half-life 45 weeks) found that the channels improve the 13-week forecasts (DM t -9.3). Run to convergence on the same data (half-life 32 weeks, log-likelihood +74), the channels still improve the forecasts (DM t -9.6). Holding the converged parameters fixed, first prints and stored values give the same answer (DM t +2.2 vs +2.2 with the SEC fit, -9.0 vs -9.6 with the Compustat fit); what differs is the estimate: XBRL filing began in 2009-2011, so the 2008-2015 window holds 1,357 first-print anchor observations against 3,060, and the fits settle on half-lives of 9 and 32 weeks. Under every combination of data and parameters, every variant's 13-week CRPS is above the random walk's.",
   "metrics": {
-   "crps13_all": 0.0863329532,
+   "crps13_all": 0.0873807113,
    "crps13_rw": 0.0805649592,
-   "dm_p13_all": 2.1e-09,
-   "ic13_gap": -0.0382754603,
-   "ic13_gap_t": -1.0425977853,
-   "half_life_weeks": 44.6309007236
+   "dm_p13_all": 1.12337e-05,
+   "ic13_gap": 0.0200544514,
+   "ic13_gap_t": 0.6648031338,
+   "half_life_weeks": 8.9167614335
   }
  },
  "summary": {
@@ -119,64 +279,64 @@
     "variant": "all channels",
     "h": 4,
     "n": 21246,
-    "crps": 0.0477127781,
-    "logscore": 0.9515914301,
-    "coverage90": 0.920032006,
-    "rmse": 0.0932207713,
-    "crps_diff_vs_rw": 0.0018097363,
-    "dm_t": 7.0861479436,
-    "p_value": 0.0,
+    "crps": 0.0483166471,
+    "logscore": 0.917811934,
+    "coverage90": 0.9069942577,
+    "rmse": 0.0952257811,
+    "crps_diff_vs_rw": 0.0024189554,
+    "dm_t": 5.615051069,
+    "p_value": 3.64e-08,
     "n_dates": 409.0
    },
    {
     "variant": "all channels",
     "h": 13,
     "n": 20769,
-    "crps": 0.0863329532,
-    "logscore": 0.3490462901,
-    "coverage90": 0.9095767731,
-    "rmse": 0.1687932374,
-    "crps_diff_vs_rw": 0.0057629048,
-    "dm_t": 6.1322529505,
-    "p_value": 2.1e-09,
+    "crps": 0.0873807113,
+    "logscore": 0.2512244579,
+    "coverage90": 0.8674466753,
+    "rmse": 0.1718097597,
+    "crps_diff_vs_rw": 0.0068265865,
+    "dm_t": 4.4484147356,
+    "p_value": 1.12337e-05,
     "n_dates": 400.0
    },
    {
     "variant": "all channels",
     "h": 26,
     "n": 20080,
-    "crps": 0.1261745086,
-    "logscore": -0.0448765121,
-    "coverage90": 0.8810258964,
-    "rmse": 0.2431260906,
-    "crps_diff_vs_rw": 0.0129601052,
-    "dm_t": 6.7108578276,
-    "p_value": 1e-10,
+    "crps": 0.124170126,
+    "logscore": -0.1975115458,
+    "coverage90": 0.8204183267,
+    "rmse": 0.2390961798,
+    "crps_diff_vs_rw": 0.0109711957,
+    "dm_t": 3.8150079007,
+    "p_value": 0.0001585231,
     "n_dates": 387.0
    },
    {
     "variant": "all channels",
     "h": 52,
     "n": 18707,
-    "crps": 0.1900111498,
-    "logscore": -0.5329222053,
-    "coverage90": 0.8163788956,
-    "rmse": 0.3559780235,
-    "crps_diff_vs_rw": 0.0246803785,
-    "dm_t": 5.0713586395,
-    "p_value": 6.336e-07,
+    "crps": 0.1770442914,
+    "logscore": -0.6737903743,
+    "coverage90": 0.7612123804,
+    "rmse": 0.3288867393,
+    "crps_diff_vs_rw": 0.0117374918,
+    "dm_t": 2.3789483197,
+    "p_value": 0.0178828626,
     "n_dates": 361.0
    },
    {
     "variant": "all channels (PF, heavy tails)",
     "h": 4,
     "n": 21246,
-    "crps": 0.0491129958,
-    "logscore": 0.9214939205,
-    "coverage90": 0.9116539584,
-    "rmse": 0.0956629882,
-    "crps_diff_vs_rw": 0.0032093282,
-    "dm_t": 9.4709156703,
+    "crps": 0.0541690025,
+    "logscore": 0.7306288988,
+    "coverage90": 0.8788007154,
+    "rmse": 0.108151324,
+    "crps_diff_vs_rw": 0.0082875137,
+    "dm_t": 11.7148028755,
     "p_value": 0.0,
     "n_dates": 409.0
    },
@@ -184,12 +344,12 @@
     "variant": "all channels (PF, heavy tails)",
     "h": 13,
     "n": 20769,
-    "crps": 0.0933524348,
-    "logscore": 0.247922029,
-    "coverage90": 0.8857913236,
-    "rmse": 0.1814942293,
-    "crps_diff_vs_rw": 0.0127812485,
-    "dm_t": 9.3227646391,
+    "crps": 0.1069647593,
+    "logscore": -0.2319038194,
+    "coverage90": 0.7970533006,
+    "rmse": 0.2115997937,
+    "crps_diff_vs_rw": 0.0264595353,
+    "dm_t": 10.5451465568,
     "p_value": 0.0,
     "n_dates": 400.0
    },
@@ -197,12 +357,12 @@
     "variant": "all channels (PF, heavy tails)",
     "h": 26,
     "n": 20080,
-    "crps": 0.1422234699,
-    "logscore": -0.2487181792,
-    "coverage90": 0.8450199203,
-    "rmse": 0.272548298,
-    "crps_diff_vs_rw": 0.0290023471,
-    "dm_t": 9.1726464191,
+    "crps": 0.1527125928,
+    "logscore": -0.8234456882,
+    "coverage90": 0.7359561753,
+    "rmse": 0.2931901307,
+    "crps_diff_vs_rw": 0.0395750241,
+    "dm_t": 8.7920888764,
     "p_value": 0.0,
     "n_dates": 387.0
    },
@@ -210,25 +370,25 @@
     "variant": "all channels (PF, heavy tails)",
     "h": 52,
     "n": 18707,
-    "crps": 0.2211685064,
-    "logscore": -0.931927375,
-    "coverage90": 0.7704602555,
-    "rmse": 0.4133266266,
-    "crps_diff_vs_rw": 0.0558295184,
-    "dm_t": 7.4505785051,
-    "p_value": 0.0,
+    "crps": 0.2045249248,
+    "logscore": -1.2134317678,
+    "coverage90": 0.7059389533,
+    "rmse": 0.3807276155,
+    "crps_diff_vs_rw": 0.039283286,
+    "dm_t": 5.0933450685,
+    "p_value": 5.687e-07,
     "n_dates": 361.0
    },
    {
     "variant": "all channels, anchor errors assumed white",
     "h": 4,
     "n": 21246,
-    "crps": 0.0481179561,
-    "logscore": 0.9400674826,
-    "coverage90": 0.9177256895,
-    "rmse": 0.0941529049,
-    "crps_diff_vs_rw": 0.0022164644,
-    "dm_t": 7.9797640124,
+    "crps": 0.0650451067,
+    "logscore": 0.4545124272,
+    "coverage90": 0.8162477643,
+    "rmse": 0.1246185472,
+    "crps_diff_vs_rw": 0.0191554962,
+    "dm_t": 20.931445613,
     "p_value": 0.0,
     "n_dates": 409.0
    },
@@ -236,12 +396,12 @@
     "variant": "all channels, anchor errors assumed white",
     "h": 13,
     "n": 20769,
-    "crps": 0.0883147551,
-    "logscore": 0.3088688797,
-    "coverage90": 0.9002840772,
-    "rmse": 0.1737056594,
-    "crps_diff_vs_rw": 0.0077518426,
-    "dm_t": 7.0161806182,
+    "crps": 0.139232243,
+    "logscore": -0.9012812591,
+    "coverage90": 0.7002744475,
+    "rmse": 0.2571810535,
+    "crps_diff_vs_rw": 0.0586944101,
+    "dm_t": 22.3430294187,
     "p_value": 0.0,
     "n_dates": 400.0
    },
@@ -249,38 +409,38 @@
     "variant": "all channels, anchor errors assumed white",
     "h": 26,
     "n": 20080,
-    "crps": 0.1305073587,
-    "logscore": -0.1259218388,
-    "coverage90": 0.8631474104,
-    "rmse": 0.253887108,
-    "crps_diff_vs_rw": 0.0173149283,
-    "dm_t": 6.5241726136,
-    "p_value": 2e-10,
+    "crps": 0.1951445507,
+    "logscore": -1.6239165896,
+    "coverage90": 0.6498505976,
+    "rmse": 0.3523599707,
+    "crps_diff_vs_rw": 0.081980947,
+    "dm_t": 18.3884110761,
+    "p_value": 0.0,
     "n_dates": 387.0
    },
    {
     "variant": "all channels, anchor errors assumed white",
     "h": 52,
     "n": 18707,
-    "crps": 0.1962706904,
-    "logscore": -0.6816201481,
-    "coverage90": 0.8022665312,
-    "rmse": 0.3725510691,
-    "crps_diff_vs_rw": 0.0310028881,
-    "dm_t": 4.4275270406,
-    "p_value": 1.26572e-05,
+    "crps": 0.2458647745,
+    "logscore": -1.8399904481,
+    "coverage90": 0.6437697119,
+    "rmse": 0.4378188779,
+    "crps_diff_vs_rw": 0.0806018643,
+    "dm_t": 12.1598277744,
+    "p_value": 0.0,
     "n_dates": 361.0
    },
    {
     "variant": "price + anchors",
     "h": 4,
     "n": 21246,
-    "crps": 0.0479712178,
-    "logscore": 0.9464853411,
-    "coverage90": 0.9184317048,
-    "rmse": 0.0936584119,
-    "crps_diff_vs_rw": 0.0020679131,
-    "dm_t": 7.5128647482,
+    "crps": 0.0495593717,
+    "logscore": 0.8874125785,
+    "coverage90": 0.9023345571,
+    "rmse": 0.0977193509,
+    "crps_diff_vs_rw": 0.0036605758,
+    "dm_t": 7.4748059072,
     "p_value": 0.0,
     "n_dates": 409.0
    },
@@ -288,12 +448,12 @@
     "variant": "price + anchors",
     "h": 13,
     "n": 20769,
-    "crps": 0.0876485075,
-    "logscore": 0.3322319464,
-    "coverage90": 0.9055322837,
-    "rmse": 0.1711528915,
-    "crps_diff_vs_rw": 0.0070778984,
-    "dm_t": 6.8747821353,
+    "crps": 0.0917186554,
+    "logscore": 0.1821906995,
+    "coverage90": 0.8570465598,
+    "rmse": 0.1803611363,
+    "crps_diff_vs_rw": 0.0111591471,
+    "dm_t": 6.8222130212,
     "p_value": 0.0,
     "n_dates": 400.0
    },
@@ -301,130 +461,130 @@
     "variant": "price + anchors",
     "h": 26,
     "n": 20080,
-    "crps": 0.1292043212,
-    "logscore": -0.0752631939,
-    "coverage90": 0.8754482072,
-    "rmse": 0.2484182694,
-    "crps_diff_vs_rw": 0.0159919613,
-    "dm_t": 7.1901040325,
-    "p_value": 0.0,
+    "crps": 0.1303457189,
+    "logscore": -0.2708955746,
+    "coverage90": 0.8101593625,
+    "rmse": 0.2507238104,
+    "crps_diff_vs_rw": 0.0171467144,
+    "dm_t": 5.3932468612,
+    "p_value": 1.209e-07,
     "n_dates": 387.0
    },
    {
     "variant": "price + anchors",
     "h": 52,
     "n": 18707,
-    "crps": 0.1955625129,
-    "logscore": -0.5825177862,
-    "coverage90": 0.8088416101,
-    "rmse": 0.3658693428,
-    "crps_diff_vs_rw": 0.0302390402,
-    "dm_t": 5.1650553347,
-    "p_value": 3.988e-07,
+    "crps": 0.1827679052,
+    "logscore": -0.7360975409,
+    "coverage90": 0.7640990004,
+    "rmse": 0.341268028,
+    "crps_diff_vs_rw": 0.0174675182,
+    "dm_t": 2.6967242979,
+    "p_value": 0.0073316433,
     "n_dates": 361.0
    },
    {
     "variant": "price + targets",
     "h": 4,
     "n": 21246,
-    "crps": 0.0478822974,
-    "logscore": 0.9492114689,
-    "coverage90": 0.9190906524,
-    "rmse": 0.0934324121,
-    "crps_diff_vs_rw": 0.0019790089,
-    "dm_t": 7.5891370833,
-    "p_value": 0.0,
+    "crps": 0.047545308,
+    "logscore": 0.9390119382,
+    "coverage90": 0.9120775675,
+    "rmse": 0.0936523479,
+    "crps_diff_vs_rw": 0.0016461409,
+    "dm_t": 4.5580014813,
+    "p_value": 6.8345e-06,
     "n_dates": 409.0
    },
    {
     "variant": "price + targets",
     "h": 13,
     "n": 20769,
-    "crps": 0.0871501758,
-    "logscore": 0.3430021071,
-    "coverage90": 0.9086619481,
-    "rmse": 0.1697454715,
-    "crps_diff_vs_rw": 0.0065796732,
-    "dm_t": 6.8374228317,
-    "p_value": 0.0,
+    "crps": 0.0845631479,
+    "logscore": 0.3071014416,
+    "coverage90": 0.8802060764,
+    "rmse": 0.166581999,
+    "crps_diff_vs_rw": 0.0040048225,
+    "dm_t": 3.0192302982,
+    "p_value": 0.0026969714,
     "n_dates": 400.0
    },
    {
     "variant": "price + targets",
     "h": 26,
     "n": 20080,
-    "crps": 0.1279725791,
-    "logscore": -0.0549150944,
-    "coverage90": 0.8809760956,
-    "rmse": 0.2453626771,
-    "crps_diff_vs_rw": 0.0147531438,
-    "dm_t": 7.8623771903,
-    "p_value": 0.0,
+    "crps": 0.1204149796,
+    "logscore": -0.1288677216,
+    "coverage90": 0.8337151394,
+    "rmse": 0.232534465,
+    "crps_diff_vs_rw": 0.0072054343,
+    "dm_t": 3.0674480794,
+    "p_value": 0.0023111652,
     "n_dates": 387.0
    },
    {
     "variant": "price + targets",
     "h": 52,
     "n": 18707,
-    "crps": 0.1936578315,
-    "logscore": -0.5496060124,
-    "coverage90": 0.81605816,
-    "rmse": 0.3612552792,
-    "crps_diff_vs_rw": 0.0283071656,
-    "dm_t": 6.4282487342,
-    "p_value": 4e-10,
+    "crps": 0.1745020591,
+    "logscore": -0.6248416437,
+    "coverage90": 0.7603036297,
+    "rmse": 0.3243336734,
+    "crps_diff_vs_rw": 0.0091750492,
+    "dm_t": 2.7395788842,
+    "p_value": 0.0064580445,
     "n_dates": 361.0
    },
    {
     "variant": "price only",
     "h": 4,
     "n": 21246,
-    "crps": 0.0483123337,
-    "logscore": 0.9410174481,
-    "coverage90": 0.9176786219,
-    "rmse": 0.0941351984,
-    "crps_diff_vs_rw": 0.0024086155,
-    "dm_t": 8.28270109,
-    "p_value": 0.0,
+    "crps": 0.0479062179,
+    "logscore": 0.933109775,
+    "coverage90": 0.9123599736,
+    "rmse": 0.0943394829,
+    "crps_diff_vs_rw": 0.0020050509,
+    "dm_t": 5.8088156477,
+    "p_value": 1.27e-08,
     "n_dates": 409.0
    },
    {
     "variant": "price only",
     "h": 13,
     "n": 20769,
-    "crps": 0.0892922242,
-    "logscore": 0.3164659328,
-    "coverage90": 0.9027396601,
-    "rmse": 0.1734854656,
-    "crps_diff_vs_rw": 0.0087206675,
-    "dm_t": 7.9450896723,
-    "p_value": 0.0,
+    "crps": 0.0858965737,
+    "logscore": 0.2974702229,
+    "coverage90": 0.8823727671,
+    "rmse": 0.1696636518,
+    "crps_diff_vs_rw": 0.0053299237,
+    "dm_t": 4.6979430396,
+    "p_value": 3.6221e-06,
     "n_dates": 400.0
    },
    {
     "variant": "price only",
     "h": 26,
     "n": 20080,
-    "crps": 0.1328309503,
-    "logscore": -0.1028611697,
-    "coverage90": 0.8700199203,
-    "rmse": 0.2538061646,
-    "crps_diff_vs_rw": 0.0196128692,
-    "dm_t": 8.769587341,
-    "p_value": 0.0,
+    "crps": 0.1222727156,
+    "logscore": -0.1267255484,
+    "coverage90": 0.8411354582,
+    "rmse": 0.2370561241,
+    "crps_diff_vs_rw": 0.0090604121,
+    "dm_t": 4.2585099199,
+    "p_value": 2.58771e-05,
     "n_dates": 387.0
    },
    {
     "variant": "price only",
     "h": 52,
     "n": 18707,
-    "crps": 0.2027416576,
-    "logscore": -0.6286427871,
-    "coverage90": 0.8028545464,
-    "rmse": 0.3773870907,
-    "crps_diff_vs_rw": 0.0373965808,
-    "dm_t": 6.8781704928,
-    "p_value": 0.0,
+    "crps": 0.1768533222,
+    "logscore": -0.6260245308,
+    "coverage90": 0.7742021703,
+    "rmse": 0.3313666013,
+    "crps_diff_vs_rw": 0.0115236821,
+    "dm_t": 2.7270986948,
+    "p_value": 0.0067022099,
     "n_dates": 361.0
    },
    {
@@ -484,170 +644,170 @@
    {
     "variant": "price + targets",
     "h": 4,
-    "crps_diff_vs_price_only": -0.0004296065,
-    "dm_t": -8.477030783,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": -0.00035891,
+    "dm_t": -2.4159571928,
+    "p_value": 0.0161322416
    },
    {
     "variant": "price + anchors",
     "h": 4,
-    "crps_diff_vs_price_only": -0.0003407024,
-    "dm_t": -7.5405444094,
+    "crps_diff_vs_price_only": 0.0016555249,
+    "dm_t": 8.1771838888,
     "p_value": 0.0
    },
    {
     "variant": "all channels",
     "h": 4,
-    "crps_diff_vs_price_only": -0.0005988792,
-    "dm_t": -9.1534881283,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": 0.0004139045,
+    "dm_t": 2.737673401,
+    "p_value": 0.0064582959
    },
    {
     "variant": "all channels, anchor errors assumed white",
     "h": 4,
-    "crps_diff_vs_price_only": -0.000192151,
-    "dm_t": -1.496628962,
-    "p_value": 0.1352629794
+    "crps_diff_vs_price_only": 0.0171504452,
+    "dm_t": 23.8998175117,
+    "p_value": 0.0
    },
    {
     "variant": "all channels (PF, heavy tails)",
     "h": 4,
-    "crps_diff_vs_price_only": 0.0008007128,
-    "dm_t": 9.0845641972,
+    "crps_diff_vs_price_only": 0.0062824628,
+    "dm_t": 13.966706604,
     "p_value": 0.0
    },
    {
     "variant": "random walk",
     "h": 4,
-    "crps_diff_vs_price_only": -0.0024086155,
-    "dm_t": -8.28270109,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": -0.0020050509,
+    "dm_t": -5.8088156477,
+    "p_value": 1.27e-08
    },
    {
     "variant": "price + targets",
     "h": 13,
-    "crps_diff_vs_price_only": -0.0021409943,
-    "dm_t": -8.4351295875,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": -0.0013251013,
+    "dm_t": -2.0613006673,
+    "p_value": 0.0399217346
    },
    {
     "variant": "price + anchors",
     "h": 13,
-    "crps_diff_vs_price_only": -0.0016427692,
-    "dm_t": -7.474384949,
+    "crps_diff_vs_price_only": 0.0058292234,
+    "dm_t": 7.8544344426,
     "p_value": 0.0
    },
    {
     "variant": "all channels",
     "h": 13,
-    "crps_diff_vs_price_only": -0.0029577627,
-    "dm_t": -9.3312431878,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": 0.0014966628,
+    "dm_t": 2.1865394247,
+    "p_value": 0.0293563791
    },
    {
     "variant": "all channels, anchor errors assumed white",
     "h": 13,
-    "crps_diff_vs_price_only": -0.0009688249,
-    "dm_t": -1.4206879252,
-    "p_value": 0.1561884866
+    "crps_diff_vs_price_only": 0.0533644864,
+    "dm_t": 24.1049903014,
+    "p_value": 0.0
    },
    {
     "variant": "all channels (PF, heavy tails)",
     "h": 13,
-    "crps_diff_vs_price_only": 0.0040605809,
-    "dm_t": 9.25971476,
+    "crps_diff_vs_price_only": 0.0211296115,
+    "dm_t": 11.5390517276,
     "p_value": 0.0
    },
    {
     "variant": "random walk",
     "h": 13,
-    "crps_diff_vs_price_only": -0.0087206675,
-    "dm_t": -7.9450896723,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": -0.0053299237,
+    "dm_t": -4.6979430396,
+    "p_value": 3.6221e-06
    },
    {
     "variant": "price + targets",
     "h": 26,
-    "crps_diff_vs_price_only": -0.0048597254,
-    "dm_t": -7.0145930145,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": -0.0018549778,
+    "dm_t": -1.572625452,
+    "p_value": 0.1166248466
    },
    {
     "variant": "price + anchors",
     "h": 26,
-    "crps_diff_vs_price_only": -0.0036209079,
-    "dm_t": -7.3540841453,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": 0.0080863023,
+    "dm_t": 5.5487925188,
+    "p_value": 5.35e-08
    },
    {
     "variant": "all channels",
     "h": 26,
-    "crps_diff_vs_price_only": -0.006652764,
-    "dm_t": -9.2279435823,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": 0.0019107836,
+    "dm_t": 1.4729985627,
+    "p_value": 0.1415663666
    },
    {
     "variant": "all channels, anchor errors assumed white",
     "h": 26,
-    "crps_diff_vs_price_only": -0.002297941,
-    "dm_t": -1.2859655376,
-    "p_value": 0.1992259561
+    "crps_diff_vs_price_only": 0.0729205349,
+    "dm_t": 20.0153987506,
+    "p_value": 0.0
    },
    {
     "variant": "all channels (PF, heavy tails)",
     "h": 26,
-    "crps_diff_vs_price_only": 0.0093894779,
-    "dm_t": 8.3379775725,
+    "crps_diff_vs_price_only": 0.030514612,
+    "dm_t": 9.4754236962,
     "p_value": 0.0
    },
    {
     "variant": "random walk",
     "h": 26,
-    "crps_diff_vs_price_only": -0.0196128692,
-    "dm_t": -8.769587341,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": -0.0090604121,
+    "dm_t": -4.2585099199,
+    "p_value": 2.58771e-05
    },
    {
     "variant": "price + targets",
     "h": 52,
-    "crps_diff_vs_price_only": -0.0090894152,
-    "dm_t": -5.6532266725,
-    "p_value": 3.21e-08
+    "crps_diff_vs_price_only": -0.0023486329,
+    "dm_t": -1.3704641213,
+    "p_value": 0.1713959959
    },
    {
     "variant": "price + anchors",
     "h": 52,
-    "crps_diff_vs_price_only": -0.0071575406,
-    "dm_t": -4.8254797151,
-    "p_value": 2.0667e-06
+    "crps_diff_vs_price_only": 0.0059438361,
+    "dm_t": 2.2134695705,
+    "p_value": 0.0274917424
    },
    {
     "variant": "all channels",
     "h": 52,
-    "crps_diff_vs_price_only": -0.0127162022,
-    "dm_t": -8.088852458,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": 0.0002138097,
+    "dm_t": 0.1257082171,
+    "p_value": 0.9000330695
    },
    {
     "variant": "all channels, anchor errors assumed white",
     "h": 52,
-    "crps_diff_vs_price_only": -0.0063936927,
-    "dm_t": -1.2937198314,
-    "p_value": 0.1965916286
+    "crps_diff_vs_price_only": 0.0690781822,
+    "dm_t": 15.5296330411,
+    "p_value": 0.0
    },
    {
     "variant": "all channels (PF, heavy tails)",
     "h": 52,
-    "crps_diff_vs_price_only": 0.0184329376,
-    "dm_t": 7.271513765,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": 0.0277596039,
+    "dm_t": 5.5672675603,
+    "p_value": 5.07e-08
    },
    {
     "variant": "random walk",
     "h": 52,
-    "crps_diff_vs_price_only": -0.0373965808,
-    "dm_t": -6.8781704928,
-    "p_value": 0.0
+    "crps_diff_vs_price_only": -0.0115236821,
+    "dm_t": -2.7270986948,
+    "p_value": 0.0067022099
    }
   ],
   "ic": [
@@ -655,156 +815,639 @@
     "signal": "gap (Kalman, all channels)",
     "h": 4,
     "n_weeks": 409,
-    "mean_ic": -0.0261984474,
-    "nw_t": -1.2004550877,
-    "share_positive": 0.4449877751
+    "mean_ic": 0.0069055411,
+    "nw_t": 0.3542707869,
+    "share_positive": 0.5036674817
    },
    {
     "signal": "gap (Kalman, all channels)",
     "h": 13,
     "n_weeks": 400,
-    "mean_ic": -0.0382754603,
-    "nw_t": -1.0425977853,
-    "share_positive": 0.4225
+    "mean_ic": 0.0200544514,
+    "nw_t": 0.6648031338,
+    "share_positive": 0.51
    },
    {
     "signal": "gap (Kalman, all channels)",
     "h": 52,
     "n_weeks": 361,
-    "mean_ic": -0.0744068024,
-    "nw_t": -1.2481348431,
-    "share_positive": 0.3905817175
+    "mean_ic": 0.0168771262,
+    "nw_t": 0.2957473553,
+    "share_positive": 0.5540166205
    },
    {
     "signal": "P(price < value) (PF)",
     "h": 4,
     "n_weeks": 409,
-    "mean_ic": -0.0401645593,
-    "nw_t": -1.869299072,
-    "share_positive": 0.413202934
+    "mean_ic": -0.0087818744,
+    "nw_t": -0.4980996035,
+    "share_positive": 0.4303178484
    },
    {
     "signal": "P(price < value) (PF)",
     "h": 13,
     "n_weeks": 400,
-    "mean_ic": -0.061070417,
-    "nw_t": -1.6467302799,
-    "share_positive": 0.3925
+    "mean_ic": -0.0129400285,
+    "nw_t": -0.4581526274,
+    "share_positive": 0.4125
    },
    {
     "signal": "P(price < value) (PF)",
     "h": 52,
     "n_weeks": 361,
-    "mean_ic": -0.1056864898,
-    "nw_t": -1.6978621696,
-    "share_positive": 0.3462603878
+    "mean_ic": -0.0363440056,
+    "nw_t": -0.9428841236,
+    "share_positive": 0.3767313019
    }
   ],
   "spread": [
    {
     "signal": "gap (Kalman, all channels)",
     "rebalances": 103,
-    "gross_mean_4w": -0.0026204165,
-    "net_mean_4w": -0.0066204165,
-    "t_gross": -0.3986418253,
-    "annualized_net": -0.0827283129
+    "gross_mean_4w": 0.00033495,
+    "net_mean_4w": -0.00366505,
+    "t_gross": 0.0489875229,
+    "annualized_net": -0.0466118592
    },
    {
     "signal": "P(price < value) (PF)",
     "rebalances": 103,
-    "gross_mean_4w": -0.0042373598,
-    "net_mean_4w": -0.0082373598,
-    "t_gross": -0.6449329187,
-    "annualized_net": -0.1019496709
+    "gross_mean_4w": -0.003779601,
+    "net_mean_4w": -0.007779601,
+    "t_gross": -0.6702656508,
+    "annualized_net": -0.0965461586
    }
   ],
-  "half_life_weeks": 44.6309007236,
+  "half_life_weeks": 8.9167614335,
   "showcase": {
    "NVDA": {
     "price": 149.3,
-    "fair_value_median": 43.6398756831,
-    "fair_value_mean": 43.8521860704,
+    "fair_value_median": 204.6394909556,
+    "fair_value_mean": 205.8645345667,
     "ci50": [
-     42.1776016855,
-     45.3613839806
+     194.2014241703,
+     216.2097476779
     ],
     "ci80": [
-     40.7505778512,
-     47.1764853325
+     185.6494476413,
+     227.2575475901
     ],
     "ci95": [
-     39.2763300763,
-     49.6033857611
+     176.7123974164,
+     241.2489276953
     ],
-    "p_price_below_value": 0.0,
-    "gap_median": -0.7077034449
+    "p_price_below_value": 1.0,
+    "gap_median": 0.3706596849
    },
    "NFLX": {
     "price": 59.41,
-    "fair_value_median": 46.7246757422,
-    "fair_value_mean": 48.8100238622,
+    "fair_value_median": 84.4198821964,
+    "fair_value_mean": 84.5230629695,
     "ci50": [
-     43.1095812963,
-     51.9063373723
+     81.9766187869,
+     86.9765919865
     ],
     "ci80": [
-     40.5377335582,
-     62.8613714659
+     79.814719197,
+     89.3996919613
     ],
     "ci95": [
-     38.3811001981,
-     67.5834084898
+     77.5287565779,
+     92.1304704547
     ],
-    "p_price_below_value": 0.1456241946,
-    "gap_median": -0.213521701
+    "p_price_below_value": 1.0,
+    "gap_median": 0.4209709173
    },
    "AAOI": {
     "price": 37.02,
-    "fair_value_median": 35.4848205251,
-    "fair_value_mean": 34.4198359027,
+    "fair_value_median": 22.1174429237,
+    "fair_value_mean": 22.1324928955,
     "ci50": [
-     32.3585627524,
-     37.1900600244
+     21.5622789987,
+     22.687791358
     ],
     "ci80": [
-     27.9929779265,
-     38.3645586814
+     21.0702828396,
+     23.2003003573
     ],
     "ci95": [
-     27.0945502174,
-     39.3924344306
+     20.5406045985,
+     23.8214140098
     ],
-    "p_price_below_value": 0.2724884371,
-    "gap_median": -0.0414689215
+    "p_price_below_value": 0.0,
+    "gap_median": -0.402554216
    },
    "MSFT": {
     "price": 489.93,
-    "fair_value_median": 435.6347039833,
-    "fair_value_mean": 439.8699842171,
+    "fair_value_median": 582.2936873532,
+    "fair_value_mean": 582.7115241521,
     "ci50": [
-     389.542685828,
-     480.7234399182
+     567.4677413866,
+     597.6303893061
     ],
     "ci80": [
-     358.8258879831,
-     530.748225267
+     554.1662655264,
+     611.8471479019
     ],
     "ci95": [
-     330.3753594317,
-     585.8608254175
+     539.7460447434,
+     628.4214539384
     ],
-    "p_price_below_value": 0.2108115475,
-    "gap_median": -0.1108225584
+    "p_price_below_value": 1.0,
+    "gap_median": 0.1885242532
    }
-  }
+  },
+  "fundamentals_source_comparison": [
+   {
+    "metric": "CRPS, price only, 13 weeks",
+    "sec_first_reported": 0.0858965737,
+    "compustat_reference": 0.0892922242
+   },
+   {
+    "metric": "CRPS, all channels, 13 weeks",
+    "sec_first_reported": 0.0873807113,
+    "compustat_reference": 0.0863329532
+   },
+   {
+    "metric": "CRPS, random walk, 13 weeks",
+    "sec_first_reported": 0.0805649592,
+    "compustat_reference": 0.0805649592
+   },
+   {
+    "metric": "CRPS, all channels, 52 weeks",
+    "sec_first_reported": 0.1770442914,
+    "compustat_reference": 0.1900111498
+   },
+   {
+    "metric": "90% coverage, all channels, 52 weeks",
+    "sec_first_reported": 0.7612123804,
+    "compustat_reference": 0.8163788956
+   },
+   {
+    "metric": "rank IC of the value gap, 13 weeks",
+    "sec_first_reported": 0.0200544514,
+    "compustat_reference": -0.0382754603
+   },
+   {
+    "metric": "mispricing half-life, weeks",
+    "sec_first_reported": 8.9167614335,
+    "compustat_reference": 44.6309007236
+   }
+  ],
+  "training": {
+   "anchors_in_training_window": 1357,
+   "fit_passes": [
+    {
+     "pass": 0,
+     "start": "default",
+     "loglik": 41589.148062576,
+     "iterations": 900,
+     "half_life_weeks": 9.9588414293,
+     "cache_key": "792bdf2b2d126df2d09a",
+     "cached": true
+    },
+    {
+     "pass": 1,
+     "start": "previous pass",
+     "loglik": 41722.9772272655,
+     "iterations": 600,
+     "half_life_weeks": 8.8418454074,
+     "cache_key": "b24de5de9c9ea6426ceb",
+     "cached": true
+    },
+    {
+     "pass": 2,
+     "start": "previous pass",
+     "loglik": 41730.2707150698,
+     "iterations": 600,
+     "half_life_weeks": 8.9075426368,
+     "cache_key": "fdef0e89b8456f1b2e46",
+     "cached": true
+    },
+    {
+     "pass": 3,
+     "start": "previous pass",
+     "loglik": 41730.5490219948,
+     "iterations": 600,
+     "half_life_weeks": 8.9167614335,
+     "cache_key": "1bd40e776c76f6d0d3b6",
+     "cached": true
+    }
+   ],
+   "anchors_in_training_window_compustat": 3060,
+   "half_life_weeks_compustat_fit": 31.8335954181,
+   "half_life_weeks_single_pass_compustat_fit": 44.6309007236,
+   "fit_passes_compustat": [
+    {
+     "pass": 0,
+     "start": "default",
+     "loglik": 41643.1864533193,
+     "iterations": 900,
+     "half_life_weeks": 44.6309007236,
+     "cache_key": "d4fc52721269b12e6f7b",
+     "cached": true
+    },
+    {
+     "pass": 1,
+     "start": "previous pass",
+     "loglik": 41717.5449028352,
+     "iterations": 600,
+     "half_life_weeks": 31.8169451415,
+     "cache_key": "ba67ce3fb1c03625dd26",
+     "cached": true
+    },
+    {
+     "pass": 2,
+     "start": "previous pass",
+     "loglik": 41717.5810789459,
+     "iterations": 600,
+     "half_life_weeks": 31.8335954181,
+     "cache_key": "0dc5b0da2c8c3b4325e4",
+     "cached": true
+    }
+   ],
+   "converged_compustat": true,
+   "loglik_sec_data": {
+    "fit on SEC data": 41730.5490219948,
+    "fit on Compustat data": 41495.4321849686
+   },
+   "loglik_compustat_data": {
+    "fit on SEC data": 41188.5550290516,
+    "fit on Compustat data": 41717.5810789459
+   }
+  },
+  "parameter_sensitivity": [
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "fit on SEC data",
+    "variant": "price + targets",
+    "h": 13,
+    "crps": 0.0845631479,
+    "crps_diff_vs_price_only": -0.0013251013,
+    "dm_t": -2.0613006673,
+    "p_value": 0.0399217346
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "fit on SEC data",
+    "variant": "price + anchors",
+    "h": 13,
+    "crps": 0.0917186554,
+    "crps_diff_vs_price_only": 0.0058292234,
+    "dm_t": 7.8544344426,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "fit on SEC data",
+    "variant": "all channels",
+    "h": 13,
+    "crps": 0.0873807113,
+    "crps_diff_vs_price_only": 0.0014966628,
+    "dm_t": 2.1865394247,
+    "p_value": 0.0293563791
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "fit on SEC data",
+    "variant": "price + targets",
+    "h": 52,
+    "crps": 0.1745020591,
+    "crps_diff_vs_price_only": -0.0023486329,
+    "dm_t": -1.3704641213,
+    "p_value": 0.1713959959
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "fit on SEC data",
+    "variant": "price + anchors",
+    "h": 52,
+    "crps": 0.1827679052,
+    "crps_diff_vs_price_only": 0.0059438361,
+    "dm_t": 2.2134695705,
+    "p_value": 0.0274917424
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "fit on SEC data",
+    "variant": "all channels",
+    "h": 52,
+    "crps": 0.1770442914,
+    "crps_diff_vs_price_only": 0.0002138097,
+    "dm_t": 0.1257082171,
+    "p_value": 0.9000330695
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "fit on Compustat data",
+    "variant": "price + targets",
+    "h": 13,
+    "crps": 0.0855098132,
+    "crps_diff_vs_price_only": -0.004127219,
+    "dm_t": -9.71215676,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "fit on Compustat data",
+    "variant": "price + anchors",
+    "h": 13,
+    "crps": 0.0888624501,
+    "crps_diff_vs_price_only": -0.0007746071,
+    "dm_t": -3.2070474009,
+    "p_value": 0.0014491817
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "fit on Compustat data",
+    "variant": "all channels",
+    "h": 13,
+    "crps": 0.0856711975,
+    "crps_diff_vs_price_only": -0.0039638868,
+    "dm_t": -9.0176801464,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "fit on Compustat data",
+    "variant": "price + targets",
+    "h": 52,
+    "crps": 0.1849193834,
+    "crps_diff_vs_price_only": -0.0155433633,
+    "dm_t": -7.9759445578,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "fit on Compustat data",
+    "variant": "price + anchors",
+    "h": 52,
+    "crps": 0.197369652,
+    "crps_diff_vs_price_only": -0.0030717246,
+    "dm_t": -1.69650136,
+    "p_value": 0.0906553949
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "fit on Compustat data",
+    "variant": "all channels",
+    "h": 52,
+    "crps": 0.1853856951,
+    "crps_diff_vs_price_only": -0.0150577191,
+    "dm_t": -6.482373807,
+    "p_value": 3e-10
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "single-pass Compustat fit (published 2026-12-01)",
+    "variant": "price + targets",
+    "h": 13,
+    "crps": 0.0871501758,
+    "crps_diff_vs_price_only": -0.0021409943,
+    "dm_t": -8.4351295875,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "single-pass Compustat fit (published 2026-12-01)",
+    "variant": "price + anchors",
+    "h": 13,
+    "crps": 0.0877328479,
+    "crps_diff_vs_price_only": -0.0015576967,
+    "dm_t": -6.6874011194,
+    "p_value": 1e-10
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "single-pass Compustat fit (published 2026-12-01)",
+    "variant": "all channels",
+    "h": 13,
+    "crps": 0.0864025068,
+    "crps_diff_vs_price_only": -0.002887682,
+    "dm_t": -8.8343043102,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "single-pass Compustat fit (published 2026-12-01)",
+    "variant": "price + targets",
+    "h": 52,
+    "crps": 0.1936578315,
+    "crps_diff_vs_price_only": -0.0090894152,
+    "dm_t": -5.6532266725,
+    "p_value": 3.21e-08
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "single-pass Compustat fit (published 2026-12-01)",
+    "variant": "price + anchors",
+    "h": 52,
+    "crps": 0.1961663886,
+    "crps_diff_vs_price_only": -0.0065513785,
+    "dm_t": -3.787083323,
+    "p_value": 0.0001785611
+   },
+   {
+    "fundamentals": "SEC first reported",
+    "parameters": "single-pass Compustat fit (published 2026-12-01)",
+    "variant": "all channels",
+    "h": 52,
+    "crps": 0.1905401346,
+    "crps_diff_vs_price_only": -0.012185936,
+    "dm_t": -6.2639100279,
+    "p_value": 1.1e-09
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "fit on SEC data",
+    "variant": "price + targets",
+    "h": 13,
+    "crps": 0.0845631479,
+    "crps_diff_vs_price_only": -0.0013251013,
+    "dm_t": -2.0613006673,
+    "p_value": 0.0399217346
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "fit on SEC data",
+    "variant": "price + anchors",
+    "h": 13,
+    "crps": 0.0915646652,
+    "crps_diff_vs_price_only": 0.0056694968,
+    "dm_t": 8.5312272738,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "fit on SEC data",
+    "variant": "all channels",
+    "h": 13,
+    "crps": 0.0872644233,
+    "crps_diff_vs_price_only": 0.0013771178,
+    "dm_t": 2.1900761321,
+    "p_value": 0.0290969511
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "fit on SEC data",
+    "variant": "price + targets",
+    "h": 52,
+    "crps": 0.1745020591,
+    "crps_diff_vs_price_only": -0.0023486329,
+    "dm_t": -1.3704641213,
+    "p_value": 0.1713959959
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "fit on SEC data",
+    "variant": "price + anchors",
+    "h": 52,
+    "crps": 0.1816519233,
+    "crps_diff_vs_price_only": 0.0048233114,
+    "dm_t": 1.9776576248,
+    "p_value": 0.0487296398
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "fit on SEC data",
+    "variant": "all channels",
+    "h": 52,
+    "crps": 0.1761803711,
+    "crps_diff_vs_price_only": -0.0006520355,
+    "dm_t": -0.4898343985,
+    "p_value": 0.6245494466
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "fit on Compustat data",
+    "variant": "price + targets",
+    "h": 13,
+    "crps": 0.0855098132,
+    "crps_diff_vs_price_only": -0.004127219,
+    "dm_t": -9.71215676,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "fit on Compustat data",
+    "variant": "price + anchors",
+    "h": 13,
+    "crps": 0.08876888,
+    "crps_diff_vs_price_only": -0.0008699004,
+    "dm_t": -3.9155108995,
+    "p_value": 0.0001060832
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "fit on Compustat data",
+    "variant": "all channels",
+    "h": 13,
+    "crps": 0.0856102097,
+    "crps_diff_vs_price_only": -0.0040260579,
+    "dm_t": -9.5861379311,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "fit on Compustat data",
+    "variant": "price + targets",
+    "h": 52,
+    "crps": 0.1849193834,
+    "crps_diff_vs_price_only": -0.0155433633,
+    "dm_t": -7.9759445578,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "fit on Compustat data",
+    "variant": "price + anchors",
+    "h": 52,
+    "crps": 0.1967386446,
+    "crps_diff_vs_price_only": -0.0037073625,
+    "dm_t": -2.4449531788,
+    "p_value": 0.0149657891
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "fit on Compustat data",
+    "variant": "all channels",
+    "h": 52,
+    "crps": 0.1848683811,
+    "crps_diff_vs_price_only": -0.0155779214,
+    "dm_t": -8.5239534124,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "single-pass Compustat fit (published 2026-12-01)",
+    "variant": "price + targets",
+    "h": 13,
+    "crps": 0.0871501758,
+    "crps_diff_vs_price_only": -0.0021409943,
+    "dm_t": -8.4351295875,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "single-pass Compustat fit (published 2026-12-01)",
+    "variant": "price + anchors",
+    "h": 13,
+    "crps": 0.0876485075,
+    "crps_diff_vs_price_only": -0.0016427692,
+    "dm_t": -7.474384949,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "single-pass Compustat fit (published 2026-12-01)",
+    "variant": "all channels",
+    "h": 13,
+    "crps": 0.0863329532,
+    "crps_diff_vs_price_only": -0.0029577627,
+    "dm_t": -9.3312431878,
+    "p_value": 0.0
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "single-pass Compustat fit (published 2026-12-01)",
+    "variant": "price + targets",
+    "h": 52,
+    "crps": 0.1936578315,
+    "crps_diff_vs_price_only": -0.0090894152,
+    "dm_t": -5.6532266725,
+    "p_value": 3.21e-08
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "single-pass Compustat fit (published 2026-12-01)",
+    "variant": "price + anchors",
+    "h": 52,
+    "crps": 0.1955625129,
+    "crps_diff_vs_price_only": -0.0071575406,
+    "dm_t": -4.8254797151,
+    "p_value": 2.0667e-06
+   },
+   {
+    "fundamentals": "Compustat stored",
+    "parameters": "single-pass Compustat fit (published 2026-12-01)",
+    "variant": "all channels",
+    "h": 52,
+    "crps": 0.1900111498,
+    "crps_diff_vs_price_only": -0.0127162022,
+    "dm_t": -8.088852458,
+    "p_value": 0.0
+   }
+  ]
  },
  "notes": [
-  "Parameters loaded from the cached fit d4fc52721269b12e6f7b (same training data and settings).",
+  "Estimation passes (log-likelihood, half-life in weeks): pass 0 41589.1, 10.0 (cached); pass 1 41723.0, 8.8 (cached); pass 2 41730.3, 8.9 (cached); pass 3 41730.5, 8.9 (cached). Converged: a restart of the simplex gains less than 1.0 log-likelihood unit.",
   "Model revision recorded before the full run: the development run (quick mode, 11 companies) had no persistent anchor-error state; its fit set the sales-anchor noise to 2.4% and its 52-week intervals covered 78%. Following E5 (persistent errors treated as white noise -> overconfidence), a common AR(1) anchor error was added; the old specification is still reported as the variant 'all channels, anchor errors assumed white'."
  ],
  "failed_or_negative": [],
  "tables": [
   "tables/forecast_scores.csv",
+  "tables/fundamentals_source_comparison.csv",
+  "tables/parameter_sensitivity.csv",
   "tables/parameters.csv",
   "tables/showcase_AAOI_sensitivity.csv",
   "tables/showcase_MSFT_sensitivity.csv",

@@ -10,7 +10,8 @@ availability time (`timestamp_basis`) and a licence flag. Filters only ever read
 | table (data/obs/) | source | licence | availability time | used by |
 |---|---|---|---|---|
 | `prices` | Compustat daily security file `comp.secd` (WRDS): split-adjusted close, total-return index, shares | licensed | 16:00 New York on the trading day | E7, E8 |
-| `fundamentals` | Compustat quarterly `comp.fundq` (WRDS): sales, net income, EPS, shares, equity, debt | licensed | report date RDQ, 23:59 New York (rows without RDQ are dropped) | E7, E8 |
+| `fundamentals_sec` | SEC EDGAR XBRL company facts + filing index (`data.sec.gov`): **first-reported** quarterly revenue and net income, like-for-like YoY revenue growth | open (US government data) | acceptance time of the 10-Q/10-K that first reported the value, to the second | E7 (anchors), E8 (revenue, peers, target) |
+| `fundamentals` | Compustat quarterly `comp.fundq` (WRDS): sales, net income, EPS, shares, equity, debt | licensed | report date RDQ, 23:59 New York (rows without RDQ are dropped) | E9 (debt); E7 and E8 comparison runs; E8 earnings-announcement dates |
 | `analyst_targets` | I/B/E/S price-target summary `ibes.ptgsumu` (WRDS) | licensed | STATPERS, 23:59 New York | E7 |
 | `analyst_eps` | I/B/E/S EPS consensus `ibes.statsumu_epsus`, next quarter and FY1 (WRDS) | licensed | STATPERS | E8 |
 | `eps_actuals` | I/B/E/S EPS actuals `ibes.actu_epsus` with announcement date and time (WRDS) | licensed | ANNDATS + ANNTIMS | stored for extensions |
@@ -27,14 +28,45 @@ availability time (`timestamp_basis`) and a licence flag. Filters only ever read
   ALFRED's vintage history for these series starts in February 2015, so months before that are only available at
   the 2015-02-18 vintage: in a strict replay they are unknown before that date, and the demand filter correctly
   sees no industry data before 2015. Calibration on 2005-2016 uses those revised values (stated in E8).
-- **Compustat values are the latest stored values**, not first prints; the timing (RDQ) is point in time, the
-  values may include later restatements. For revenue this is usually immaterial; it is a limitation.
+- **Fundamentals are first prints.** E7 and E8 use the value of each quarter as the company first filed it with
+  the SEC, available at that filing's EDGAR acceptance time. Compustat stores the latest values, which can
+  include later restatements and recasts for discontinued operations; both experiments repeat their evaluation
+  on Compustat as a comparison (E7 against the frozen run `results/experiments/E7-fairvalue/compustat_reference.json`).
+  How first prints are built (`src/marketpf/data/sec.py`):
+  - for every period (start, end) the earliest 10-Q/10-K (or amendment) that reported it wins; inside that filing
+    the first revenue concept present in a fixed priority list (`Revenues`,
+    `RevenueFromContractWithCustomerExcludingAssessedTax`, `SalesRevenueNet`, ...) is used; zero or negative
+    revenue facts are skipped (holding-company shells file them before a merger closes: Walgreens Boots
+    Alliance, Qorvo, ARRIS);
+  - quarters are 80-100 day periods; a fourth quarter that is never reported on its own is derived as fiscal
+    year minus nine months from the 10-K, at the 10-K's acceptance time (flagged in `vintage`, 775 of 6,421);
+  - year-on-year growth is like for like: the filing's own year-ago comparative, not the year-ago first print;
+  - before a company's first XBRL filing (2009-2011 phase-in) a quarter's earliest XBRL value is the year-ago
+    comparative in a later filing, so it becomes available only then (no look-ahead, but it may be recast).
+    7.6% of matched quarters arrive this late. E7's anchors therefore start around 2012 in the 2008-2015
+    training window, and E8's calibration sample on SEC data starts around 2010.
+- **SEC vs Compustat revenue** (`results/data_quality/sec_vs_compustat_{summary,by_year,by_company}.csv`, rebuilt
+  by `fetch sec` or `fetch sec_quality`; the row-level comparison stays in `data/derived/` because together with
+  the open SEC values it would reproduce Compustat's licensed values):
+  of 5,876 matched non-financial company-quarters, 89.4% agree within 0.5%, 91.2% within 2% and 7.0% differ
+  by more than 5%. The large gaps are definitions (Altria and Philip Morris report revenue including excise
+  taxes, Chevron revenues including other income, Berkshire a different total; together about 45% of them) and
+  later recasts for divested businesses, which line up with the divestitures (HPE 2016-17, Motorola Solutions
+  2009-14, Wolfspeed 2015-23, Walgreens 2019-20, CommScope 2023-26, GE throughout): exactly the hindsight first
+  prints remove. Banks and insurers define revenue differently in the two sources (45.5% agree
+  within 0.5%); a consistent definition cancels in E7's anchors, which are relative to the company's own history.
+- **Filing time is not announcement time.** The median 10-Q/10-K is accepted 5.7 days after the Compustat report
+  date (10th percentile 0.4 days before, 90th 29 days after): the earnings press release usually comes first. E8
+  therefore makes each nowcast the week before the earlier of the two, so the forecast never contains the
+  market's reaction to the announced number, while the filter itself learns revenue only at the filing.
 - **I/B/E/S fiscal periods** are calendar-month-rounded; for 52/53-week fiscal years an announcement can precede the
   rounded period end, so the period date is capped at the announcement (no look-ahead either way).
 - **This I/B/E/S subscription has no revenue (SAL) estimates**, so the demand model's analyst channel uses
   revisions of the next-quarter EPS consensus instead of revenue consensus.
-- **SEC EDGAR** now rejects requests without a declared contact User-Agent; the project does not send personal
-  contact details, so SEC XBRL is not used (Compustat covers the same fundamentals with report dates).
+- **SEC EDGAR requires a declared User-Agent** with a contact. The connector reads it from the environment
+  variable `SEC_USER_AGENT` at run time and refuses to run without it; it is never written to the repository,
+  the cache or any result file. Requests are throttled below the SEC's 10 per second and cached under
+  `data/raw/sec/`.
 
 ## What is in the repository
 
@@ -50,7 +82,8 @@ availability time (`timestamp_basis`) and a licence flag. Filters only ever read
 ```
 python -m marketpf fetch universe wrds build      # needs a WRDS login (pgpass file); ~2 minutes
 python -m marketpf fetch alfred wiki french       # open data; cached under data/raw/
-python -m marketpf experiment all                 # E1..E8 (full: about 2-3 hours on a laptop)
+python -m marketpf fetch sec                      # open data; needs SEC_USER_AGENT="Your Name you@example.com"
+python -m marketpf experiment all                 # E1..E9 (full: about 2-3 hours on a laptop)
 python -m marketpf export                         # web bundle, indexes, metadata
 ```
 

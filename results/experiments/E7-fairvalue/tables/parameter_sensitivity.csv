@@ -1,0 +1,49 @@
+fundamentals,parameters,variant,h,crps,crps_diff_vs_price_only,dm_t,p_value
+SEC first reported,fit on SEC data,price only,13,0.085896574,0,,
+SEC first reported,fit on SEC data,price + targets,13,0.084563148,-0.0013251013,-2.0613007,0.039921735
+SEC first reported,fit on SEC data,price + anchors,13,0.091718655,0.0058292234,7.8544344,3.7525538e-14
+SEC first reported,fit on SEC data,all channels,13,0.087380711,0.0014966628,2.1865394,0.029356379
+SEC first reported,fit on SEC data,price only,52,0.17685332,0,,
+SEC first reported,fit on SEC data,price + targets,52,0.17450206,-0.0023486329,-1.3704641,0.171396
+SEC first reported,fit on SEC data,price + anchors,52,0.18276791,0.0059438361,2.2134696,0.027491742
+SEC first reported,fit on SEC data,all channels,52,0.17704429,0.00021380974,0.12570822,0.90003307
+SEC first reported,fit on Compustat data,price only,13,0.089640199,0,,
+SEC first reported,fit on Compustat data,price + targets,13,0.085509813,-0.004127219,-9.7121568,0
+SEC first reported,fit on Compustat data,price + anchors,13,0.08886245,-0.00077460713,-3.2070474,0.0014491817
+SEC first reported,fit on Compustat data,all channels,13,0.085671198,-0.0039638868,-9.0176801,0
+SEC first reported,fit on Compustat data,price only,52,0.20046736,0,,
+SEC first reported,fit on Compustat data,price + targets,52,0.18491938,-0.015543363,-7.9759446,2.0428104e-14
+SEC first reported,fit on Compustat data,price + anchors,52,0.19736965,-0.0030717246,-1.6965014,0.090655395
+SEC first reported,fit on Compustat data,all channels,52,0.1853857,-0.015057719,-6.4823738,2.9770586e-10
+SEC first reported,single-pass Compustat fit (published 2026-12-01),price only,13,0.089292224,0,,
+SEC first reported,single-pass Compustat fit (published 2026-12-01),price + targets,13,0.087150176,-0.0021409943,-8.4351296,6.6613381e-16
+SEC first reported,single-pass Compustat fit (published 2026-12-01),price + anchors,13,0.087732848,-0.0015576967,-6.6874011,7.6892936e-11
+SEC first reported,single-pass Compustat fit (published 2026-12-01),all channels,13,0.086402507,-0.002887682,-8.8343043,0
+SEC first reported,single-pass Compustat fit (published 2026-12-01),price only,52,0.20274166,0,,
+SEC first reported,single-pass Compustat fit (published 2026-12-01),price + targets,52,0.19365783,-0.0090894152,-5.6532267,3.2088598e-08
+SEC first reported,single-pass Compustat fit (published 2026-12-01),price + anchors,52,0.19616639,-0.0065513785,-3.7870833,0.00017856108
+SEC first reported,single-pass Compustat fit (published 2026-12-01),all channels,52,0.19054013,-0.012185936,-6.26391,1.0711807e-09
+Compustat stored,fit on SEC data,price only,13,0.085896574,0,,
+Compustat stored,fit on SEC data,price + targets,13,0.084563148,-0.0013251013,-2.0613007,0.039921735
+Compustat stored,fit on SEC data,price + anchors,13,0.091564665,0.0056694968,8.5312273,2.220446e-16
+Compustat stored,fit on SEC data,all channels,13,0.087264423,0.0013771178,2.1900761,0.029096951
+Compustat stored,fit on SEC data,price only,52,0.17685332,0,,
+Compustat stored,fit on SEC data,price + targets,52,0.17450206,-0.0023486329,-1.3704641,0.171396
+Compustat stored,fit on SEC data,price + anchors,52,0.18165192,0.0048233114,1.9776576,0.04872964
+Compustat stored,fit on SEC data,all channels,52,0.17618037,-0.00065203548,-0.4898344,0.62454945
+Compustat stored,fit on Compustat data,price only,13,0.089640199,0,,
+Compustat stored,fit on Compustat data,price + targets,13,0.085509813,-0.004127219,-9.7121568,0
+Compustat stored,fit on Compustat data,price + anchors,13,0.08876888,-0.00086990043,-3.9155109,0.00010608318
+Compustat stored,fit on Compustat data,all channels,13,0.08561021,-0.0040260579,-9.5861379,0
+Compustat stored,fit on Compustat data,price only,52,0.20046736,0,,
+Compustat stored,fit on Compustat data,price + targets,52,0.18491938,-0.015543363,-7.9759446,2.0428104e-14
+Compustat stored,fit on Compustat data,price + anchors,52,0.19673864,-0.0037073625,-2.4449532,0.014965789
+Compustat stored,fit on Compustat data,all channels,52,0.18486838,-0.015577921,-8.5239534,4.4408921e-16
+Compustat stored,single-pass Compustat fit (published 2026-12-01),price only,13,0.089292224,0,,
+Compustat stored,single-pass Compustat fit (published 2026-12-01),price + targets,13,0.087150176,-0.0021409943,-8.4351296,6.6613381e-16
+Compustat stored,single-pass Compustat fit (published 2026-12-01),price + anchors,13,0.087648508,-0.0016427692,-7.4743849,4.958256e-13
+Compustat stored,single-pass Compustat fit (published 2026-12-01),all channels,13,0.086332953,-0.0029577627,-9.3312432,0
+Compustat stored,single-pass Compustat fit (published 2026-12-01),price only,52,0.20274166,0,,
+Compustat stored,single-pass Compustat fit (published 2026-12-01),price + targets,52,0.19365783,-0.0090894152,-5.6532267,3.2088598e-08
+Compustat stored,single-pass Compustat fit (published 2026-12-01),price + anchors,52,0.19556251,-0.0071575406,-4.8254797,2.0667014e-06
+Compustat stored,single-pass Compustat fit (published 2026-12-01),all channels,52,0.19001115,-0.012716202,-8.0888525,9.3258734e-15

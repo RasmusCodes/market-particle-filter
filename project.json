@@ -6,7 +6,7 @@
  "version": "1.0.0",
  "model_version": "mpf-1.0.0",
  "category": "research_tools",
- "summary": "Nonlinear Bayesian state-estimation laboratory for financial markets: sequential Monte Carlo from scratch, Kalman-family comparisons, timestamped multi-channel data, probabilistic fair value and demand nowcasting, eight research experiments.",
+ "summary": "Nonlinear Bayesian state-estimation laboratory for financial markets: sequential Monte Carlo from scratch, Kalman-family comparisons, timestamped multi-channel data, probabilistic fair value and demand nowcasting, nine research experiments.",
  "repository": "https://github.com/RasmusCodes/market-particle-filter",
  "homepage": "https://rasmuscodes.github.io/projects/market-particle-filter/",
  "license": "MIT",
@@ -78,13 +78,13 @@
    "id": "E7-fairvalue",
    "title": "Probabilistic fair value on 53 large caps",
    "data_class": "historical",
-   "run_id": "E7-fairvalue-20261201T010924-24a17b"
+   "run_id": "E7-fairvalue-20261204T003508-455d38"
   },
   {
    "id": "E8-demand",
    "title": "Demand strength of hardware and semiconductor makers",
    "data_class": "historical",
-   "run_id": "E8-demand-20261130T144412-4fb768"
+   "run_id": "E8-demand-20261203T121427-6362b7"
   },
   {
    "id": "E9-credit",
@@ -99,5 +99,5 @@
   "AAOI",
   "MSFT"
  ],
- "generated_at": "2026-12-01T06:03:08Z"
+ "generated_at": "2026-12-04T00:54:15Z"
 }
