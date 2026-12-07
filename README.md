@@ -63,7 +63,7 @@ sequential likelihood) for six models.
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install --no-deps -e .
 python -m marketpf selftest                        # 10 s: Philox known answers, unbiased resampling, PF vs exact Kalman
-python -m pytest                                   # 79 tests (real-data tests skip without the licensed data)
+python -m pytest                                   # 80 tests (real-data tests skip without the licensed data)
 python -m marketpf experiment E1 E2 E3 E4 E5 --quick    # synthetic experiments in a few minutes
 python -m http.server 8860 --directory web         # terminal at http://127.0.0.1:8860 (open web/tests.html for parity)
 python -m marketpf serve --port 8861               # optional REST API, docs at /docs

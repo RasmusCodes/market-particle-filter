@@ -55,6 +55,14 @@ availability time (`timestamp_basis`) and a licence flag. Filters only ever read
   2009-14, Wolfspeed 2015-23, Walgreens 2019-20, CommScope 2023-26, GE throughout): exactly the hindsight first
   prints remove. Banks and insurers define revenue differently in the two sources (45.5% agree
   within 0.5%); a consistent definition cancels in E7's anchors, which are relative to the company's own history.
+- **Prices are checked against the market.** `fetch price_check` compares the panel's median daily return with
+  the S&P 500 (FRED download): over 2,507 days (December 2016 to November 2026) the correlation is 0.957 and the
+  largest gap is 1.9 percentage points (3 April 2025, the tariff sell-off, when the hardware-heavy panel fell
+  further than the index); no day passes the 3-point flag. Only this summary is published
+  (`results/data_quality/prices_vs_sp500_summary.csv`); index values are S&P's and stay local. The sharp moves of
+  20 and 23 November 2026 (S&P 500 -3.7% and +4.7%, Nasdaq-100 -5.8% and +6.6%; NVDA -14.0% and +31.5% on 633 and
+  783 million shares) were also checked by hand on 2026-12-07: Compustat's closes for NVDA, AAOI, MU, AMD, WDC and MPWR on 19-25
+  November equal the Nasdaq exchange record to the cent (30 of 30).
 - **Filing time is not announcement time.** The median 10-Q/10-K is accepted 5.7 days after the Compustat report
   date (10th percentile 0.4 days before, 90th 29 days after): the earnings press release usually comes first. E8
   therefore makes each nowcast the week before the earlier of the two, so the forecast never contains the
@@ -83,6 +91,7 @@ availability time (`timestamp_basis`) and a licence flag. Filters only ever read
 python -m marketpf fetch universe wrds build      # needs a WRDS login (pgpass file); ~2 minutes
 python -m marketpf fetch alfred wiki french       # open data; cached under data/raw/
 python -m marketpf fetch sec                      # open data; needs SEC_USER_AGENT="Your Name you@example.com"
+python -m marketpf fetch price_check              # stored prices vs the S&P 500 (FRED); summary only
 python -m marketpf experiment all                 # E1..E9 (full: about 2-3 hours on a laptop)
 python -m marketpf export                         # web bundle, indexes, metadata
 ```

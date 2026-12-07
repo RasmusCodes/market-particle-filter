@@ -1,0 +1,2 @@
+first_day,last_day,days,correlation,sign_agreement,median_abs_gap,p99_abs_gap,max_abs_gap,max_gap_day,flagged_days,flag_rule
+2016-12-06,2026-11-25,2507,0.9571644613433337,0.8623853211009175,0.002016664918996103,0.010849126557258462,0.018605300842628125,2025-04-03,0,|panel median - index| > 3% in one day

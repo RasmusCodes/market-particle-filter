@@ -1,6 +1,7 @@
 """Command line: ``python -m marketpf <command>``.
 
-    fetch <stage>...        data pipeline stages: universe wrds alfred wiki french build (or 'all')
+    fetch <stage>...        data pipeline stages: universe wrds alfred wiki french build sec sec_quality price_check
+                            (or 'all'; sec needs SEC_USER_AGENT)
     experiment <id>...      run research experiments (E1..E9 or 'all'); results -> results/experiments/<id>/
     export                  standardized JSON/CSV + web bundle (web/data/) + rts/qros integration files
     serve [--port 8822]     FastAPI service over the stored results (optional dependency)

@@ -147,6 +147,23 @@ def test_real_observation_tables_have_no_lookahead():
         assert set(o["license"]) <= {"open", "licensed"}
 
 
+def test_price_check_flags_a_vendor_wide_glitch():
+    from marketpf.data.pipeline import panel_vs_index
+    rng = np.random.default_rng(5)
+    days = pd.bdate_range("2024-01-01", periods=300)
+    mkt = rng.normal(0, 0.01, len(days))
+    index = pd.Series(100 * np.exp(np.cumsum(mkt)), index=days)
+    rets = mkt[:, None] + rng.normal(0, 0.01, (len(days), 30))
+    rets[150] -= 0.08                                    # every stock stored 8% too low on one day ...
+    rets[151] += 0.08                                    # ... and back the next: a stale or mis-scaled day
+    prices = pd.DataFrame(50 * np.exp(np.cumsum(rets, axis=0)), index=days)
+    summary, per_day = panel_vs_index(prices, index)
+    assert summary["days"] == len(days) - 1 and summary["correlation"] > 0.8
+    assert summary["flagged_days"] == 2 and set(per_day.index[per_day["flag"]]) == {days[150], days[151]}
+    clean, _ = panel_vs_index(prices.iloc[:140], index)
+    assert clean["flagged_days"] == 0
+
+
 @pytest.mark.data
 def test_sec_first_prints_are_unique_per_quarter():
     from marketpf.data import store

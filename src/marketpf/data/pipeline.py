@@ -6,6 +6,8 @@
     python -m marketpf fetch wiki       monthly Wikipedia page views of the demand panel -> data/obs/alt_attention.parquet
     python -m marketpf fetch french     daily US market returns -> data/obs/market_return.parquet
     python -m marketpf build            WRDS raw tables -> observation tables in the common schema
+    python -m marketpf fetch sec        first-reported SEC fundamentals (needs SEC_USER_AGENT) + Compustat comparison
+    python -m marketpf fetch price_check  stored daily prices vs the S&P 500 (FRED), summary in results/data_quality/
 
 Universes are formed with information available at the formation date (2015-12-31) and kept fixed afterwards,
 including companies that were later acquired or delisted, so the test period (2019 on) has no survivorship bias.
@@ -321,5 +323,65 @@ def compare_with_compustat(sec_obs: pd.DataFrame) -> pd.DataFrame:
     return m[["entity", "period_end", "rel_diff", "sec_lag_days_vs_rdq", "derived"]]
 
 
+SP500_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500"
+PRICE_FLAG_GAP = 0.03          # flag a day when the panel's median return and the index return differ by > 3 pp
+
+
+def panel_vs_index(adj_close: pd.DataFrame, index_level: pd.Series, min_firms: int = 20,
+                   flag_gap: float = PRICE_FLAG_GAP) -> tuple[dict, pd.DataFrame]:
+    """Compare the cross-sectional median daily log return of a price panel (dates x companies, split-adjusted)
+    with an index's daily log return.  A large panel of large caps tracks the index closely; a vendor-wide error
+    (a stale day, a missed adjustment) shows up as a day where the two part.  Returns summary statistics and the
+    per-day comparison."""
+    r = np.log(adj_close.sort_index()).diff()
+    n = r.notna().sum(axis=1)
+    med = r.median(axis=1)[n >= min_firms]
+    idx = np.log(index_level.sort_index()).diff().dropna()
+    j = pd.concat([med.rename("panel_median"), idx.rename("index"), n.rename("n_firms")], axis=1, join="inner").dropna()
+    j["gap"] = j["panel_median"] - j["index"]
+    j["flag"] = j["gap"].abs() > flag_gap
+    worst = j["gap"].abs().idxmax() if len(j) else None
+    summary = {"first_day": str(j.index.min().date()) if len(j) else None,
+               "last_day": str(j.index.max().date()) if len(j) else None, "days": int(len(j)),
+               "correlation": float(j["panel_median"].corr(j["index"])) if len(j) > 2 else float("nan"),
+               "sign_agreement": float((np.sign(j["panel_median"]) == np.sign(j["index"])).mean()) if len(j) else float("nan"),
+               "median_abs_gap": float(j["gap"].abs().median()) if len(j) else float("nan"),
+               "p99_abs_gap": float(j["gap"].abs().quantile(0.99)) if len(j) else float("nan"),
+               "max_abs_gap": float(j["gap"].abs().max()) if len(j) else float("nan"),
+               "max_gap_day": str(worst.date()) if worst is not None else None,
+               "flagged_days": int(j["flag"].sum()), "flag_rule": f"|panel median - index| > {flag_gap:.0%} in one day"}
+    return summary, j
+
+
+def price_check() -> None:
+    """Market-level check of the stored daily prices against the S&P 500 (FRED download, no key needed).
+
+    Only the summary is written to results/data_quality/ (the per-day comparison, which contains index returns,
+    stays in data/derived/: S&P index data may not be redistributed).  Flagged days need a look at the source."""
+    import io
+
+    from marketpf.data.http import cached_get
+    sp = pd.read_csv(io.BytesIO(cached_get(SP500_URL, "fred", suffix=".csv", refresh=True)))
+    sp.columns = ["date", "sp500"]
+    sp["sp500"] = pd.to_numeric(sp["sp500"], errors="coerce")
+    sp = sp.dropna().assign(date=lambda x: pd.to_datetime(x["date"])).set_index("date")["sp500"]
+    p = store.load_obs("prices")
+    p = p[p["series"] == "adj_close"]
+    p = p.assign(date=p["source_time"].dt.tz_convert("America/New_York").dt.tz_localize(None).dt.normalize())
+    wide = p.pivot_table(index="date", columns="entity", values="value", aggfunc="last")
+    summary, per_day = panel_vs_index(wide, sp)
+    local = store.data_dir() / "derived"
+    local.mkdir(parents=True, exist_ok=True)
+    per_day.to_parquet(local / "prices_vs_sp500.parquet")
+    out = REPO / "results" / "data_quality"
+    out.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([summary]).to_csv(out / "prices_vs_sp500_summary.csv", index=False, lineterminator="\n")
+    print(f"prices vs S&P 500: {summary['days']} days {summary['first_day']}..{summary['last_day']}, correlation "
+          f"{summary['correlation']:.3f}, largest gap {summary['max_abs_gap']:.2%} on {summary['max_gap_day']}, "
+          f"flagged days {summary['flagged_days']}")
+    if summary["flagged_days"]:
+        print("flagged:", [str(d.date()) for d in per_day.index[per_day["flag"]]])
+
+
 STAGES = {"universe": universe, "wrds": pull_wrds, "alfred": fetch_alfred, "wiki": fetch_wiki, "french": fetch_french,
-          "build": build_wrds_observations, "sec": fetch_sec, "sec_quality": sec_quality}
+          "build": build_wrds_observations, "sec": fetch_sec, "sec_quality": sec_quality, "price_check": price_check}
