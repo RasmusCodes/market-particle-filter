@@ -1,0 +1,4 @@
+reference,period,company_days,within_0.1pct,within_1pct,over_1pct,over_5pct,note
+CRSP official close,2002-01-02 to 2025-12-31,545038,0.9998825769946316,0.9999944957966234,3,0,10 delisting days where CRSP records no price are left out
+TAQ closing price,2003-09-10 to 2026-11-25,527579,0.944065248995885,0.9987622706741549,653,15,"of the 653 days over 1%: CRSP has 653, equals Compustat on 652, TAQ on 0"
+"TAQ closing price, 2025-2026 (after CRSP's last day)",2025-01-02 to 2026-11-25,38739,0.9996644208678592,1.0,0,0,max |difference| 0.54%

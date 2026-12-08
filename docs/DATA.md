@@ -59,10 +59,25 @@ availability time (`timestamp_basis`) and a licence flag. Filters only ever read
   the S&P 500 (FRED download): over 2,507 days (December 2016 to November 2026) the correlation is 0.957 and the
   largest gap is 1.9 percentage points (3 April 2025, the tariff sell-off, when the hardware-heavy panel fell
   further than the index); no day passes the 3-point flag. Only this summary is published
-  (`results/data_quality/prices_vs_sp500_summary.csv`); index values are S&P's and stay local. The sharp moves of
-  20 and 23 November 2026 (S&P 500 -3.7% and +4.7%, Nasdaq-100 -5.8% and +6.6%; NVDA -14.0% and +31.5% on 633 and
-  783 million shares) were also checked by hand on 2026-12-07: Compustat's closes for NVDA, AAOI, MU, AMD, WDC and MPWR on 19-25
-  November equal the Nasdaq exchange record to the cent (30 of 30).
+  (`results/data_quality/prices_vs_sp500_summary.csv`); index values are S&P's and stay local.
+- **Every stored close is checked against independent records** (`python scripts/check_prices_wrds.py`, WRDS;
+  summary in `results/data_quality/compustat_vs_crsp_taq.csv`, run 2026-12-08). Each Compustat issue is matched to
+  its CRSP issue through the CRSP-Compustat link (so share classes match: Alphabet's series is class A) and to its
+  TAQ symbol through the TAQ-CRSP daily link.
+  - CRSP official closes, 2002-2025: 545,038 company-days, 99.988% equal within 0.1%, 3 differ by more than 1%
+    (by 1-2%, two in mid-2003 and MSFT on 2007-08-09, where TAQ sides with Compustat), none by more than 5%.
+  - TAQ closing prices, September 2003 to November 2026: 527,579 company-days, 99.88% within 1%. TAQ's price is
+    derived from trades and misses closing-auction moves: of the 653 days where it differs from Compustat by more
+    than 1% (all before 2019, clustered in 2003-2005 and the 2008-09 crisis), CRSP's official close equals
+    Compustat's on 652 and TAQ's on none.
+  - 2025-2026, which CRSP does not cover yet: all 38,739 company-days within 1% of TAQ (largest gap 0.54%). This
+    includes the sharp moves of 20 and 23 November 2026 (S&P 500 -3.7% and +4.7%; NVDA -14.0% and +31.5%), also
+    confirmed by hand against the Nasdaq exchange record for NVDA, AAOI, MU, AMD, WDC and MPWR (30 of 30 closes).
+  - 311 company-days (0.06%) have no independent record: Maxim's year on the pink sheets after its 2007 Nasdaq
+    delisting (257), when-issued trading before the AbbVie, HPE and Philip Morris International spin-offs (34), and
+    20 days around acquisitions, where Compustat repeats the last close for up to four trading days after the deal
+    closes (Juniper, EFI, Walgreens, ...). Those repeats add at most one flat week at the end of a company's series;
+    no nowcast is made after a company's last report.
 - **Filing time is not announcement time.** The median 10-Q/10-K is accepted 5.7 days after the Compustat report
   date (10th percentile 0.4 days before, 90th 29 days after): the earnings press release usually comes first. E8
   therefore makes each nowcast the week before the earlier of the two, so the forecast never contains the
@@ -92,6 +107,7 @@ python -m marketpf fetch universe wrds build      # needs a WRDS login (pgpass f
 python -m marketpf fetch alfred wiki french       # open data; cached under data/raw/
 python -m marketpf fetch sec                      # open data; needs SEC_USER_AGENT="Your Name you@example.com"
 python -m marketpf fetch price_check              # stored prices vs the S&P 500 (FRED); summary only
+python scripts/check_prices_wrds.py               # every stored close vs CRSP and TAQ (WRDS); summary only
 python -m marketpf experiment all                 # E1..E9 (full: about 2-3 hours on a laptop)
 python -m marketpf export                         # web bundle, indexes, metadata
 ```

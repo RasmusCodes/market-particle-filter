@@ -110,7 +110,7 @@ web/            index.html, js/ (engine, rng, charts, app), css/, data/ (exporte
 docs/           math/ (derivations), DATA.md, API.md, RESULTS.md
 results/        experiments/<ID>/ (result.json, tables/*.csv, web.json, qros-run.json), index.json, runs.jsonl
 schemas/        JSON Schemas of the exported files      config/   universes and Wikipedia article map
-scripts/        make_parity.py, write_results_md.py     tests/    pytest suite
+scripts/        make_parity.py, write_results_md.py, check_prices_wrds.py (prices vs CRSP and TAQ)   tests/  pytest suite
 ```
 
 ## Limitations and what is not done
