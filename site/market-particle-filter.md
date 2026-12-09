@@ -55,7 +55,7 @@ Every real observation is stored with the time it refers to and the time it beca
 
 ## How it is built
 
-A Python package (`marketpf`) with the filtering engine, ten state-space models (linear Gaussian, nonlinear, heavy-tailed, stochastic volatility, jump diffusion, Merton credit, multi-channel with missing, delayed and temporally aggregated observations), a timestamped data store on Parquet and DuckDB with an SEC EDGAR connector for first-reported fundamentals, the two applications, nine experiments that write standardized JSON and CSV with run identifiers, model version and data provenance, an optional FastAPI service, and 80 tests. Eleven notes derive every algorithm from Bayes' rule. The terminal is plain JavaScript with its own canvas charts and MathML for the mathematics.
+A Python package (`marketpf`) with the filtering engine, ten state-space models (linear Gaussian, nonlinear, heavy-tailed, stochastic volatility, jump diffusion, Merton credit, multi-channel with missing, delayed and temporally aggregated observations), a timestamped data store on Parquet and DuckDB with an SEC EDGAR connector for first-reported fundamentals, the two applications, nine experiments that write standardized JSON and CSV with run identifiers, model version and data provenance, an optional FastAPI service, and 81 tests. Eleven notes derive every algorithm from Bayes' rule. The terminal is plain JavaScript with its own canvas charts and MathML for the mathematics.
 
 ## Limits
 

@@ -147,6 +147,22 @@ def test_real_observation_tables_have_no_lookahead():
         assert set(o["license"]) <= {"open", "licensed"}
 
 
+def test_rts_log_uses_the_terminal_vocabulary():
+    """The quant terminal keeps only its own metric names and result kinds and drops entries without a real metric;
+    rts.yaml must declare the log as the experiment list (experiments: sdk_only)."""
+    import json
+    from pathlib import Path
+    from marketpf.export.bundle import RTS_METRICS, RTS_RESULT_KINDS
+    root = Path(__file__).resolve().parents[1]
+    log = json.loads((root / "results" / "rts_experiments.json").read_text(encoding="utf-8"))
+    assert len(log) >= 20 and len({e["name"] for e in log}) == len(log)
+    for e in log:
+        assert set(e["metrics"]) <= RTS_METRICS and set(e["metrics"]) - {"n_obs", "corr", "beta", "volatility"}, e["name"]
+        assert e["result_kind"] in RTS_RESULT_KINDS and isinstance(e["oos"], bool) and e["verdict"] and e["hypothesis"]
+        assert all(isinstance(v, float) and np.isfinite(v) for v in e["metrics"].values()), e["name"]
+    assert 'experiments: "sdk_only"' in (root / "rts.yaml").read_text(encoding="utf-8")
+
+
 def test_price_check_flags_a_vendor_wide_glitch():
     from marketpf.data.pipeline import panel_vs_index
     rng = np.random.default_rng(5)

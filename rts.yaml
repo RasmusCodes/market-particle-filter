@@ -1,7 +1,10 @@
-# RTS quant terminal manifest (optional). See quant-terminal/sdk/rts_sdk.py.
+# RTS quant terminal manifest. See quant-terminal/sdk/rts_sdk.py.
 name: "Market Particle Filter"
 category: "research_tools"
 summary: "Particle filters from scratch vs Kalman filters; latent volatility, fair value and demand from timestamped multi-channel data; nine experiments with stated out-of-sample results."
 companies: ["NVDA", "NFLX", "AAOI", "MSFT"]
 data_sources: ["SEC EDGAR XBRL", "WRDS Compustat", "WRDS I/B/E/S", "ALFRED", "Ken French data library", "Wikimedia pageviews"]
 outputs: ["results/index.json", "results/rts_experiments.json", "web/data/manifest.json"]
+# The experiment list is results/rts_experiments.json (one entry per tested claim); results the terminal
+# would infer from prose or tables are not used.
+experiments: "sdk_only"
