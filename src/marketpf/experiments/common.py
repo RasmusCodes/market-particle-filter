@@ -43,8 +43,10 @@ def git_commit() -> dict:
         c = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, timeout=10)
         if c.returncode != 0:
             return {}
-        s = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=REPO, capture_output=True,
-                           text=True, timeout=10)
+        # "dirty" = the code or configuration differs from the commit; results/ and web/data/ are outputs, which
+        # earlier experiments of the same run rewrite, so they do not count
+        s = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "src", "config", "scripts",
+                            "pyproject.toml", "requirements.txt"], cwd=REPO, capture_output=True, text=True, timeout=10)
         return {"commit": c.stdout.strip(), "dirty": bool(s.stdout.strip())}
     except (OSError, subprocess.SubprocessError):
         return {}
