@@ -1,7 +1,7 @@
 {
  "schema": "marketpf.experiment-result/1",
  "experiment_id": "E6-volatility",
- "run_id": "E6-volatility-20261129T161858-f754c5",
+ "run_id": "E6-volatility-20261209T121520-cd7c18",
  "title": "Latent volatility of the US stock market",
  "question": "Does a stochastic-volatility particle filter forecast daily US market risk better than its Kalman approximation, GARCH(1,1) and EWMA, out of sample?",
  "method": "Ken French daily market returns 1963-2026; train to 2004, test 2005-2026 one step ahead with frozen parameters; log score, QLIKE, PIT, Diebold-Mariano vs GARCH",
@@ -19,7 +19,9 @@
   "language": "python",
   "python": "3.12.10",
   "numpy": "2.5.5",
-  "pandas": "3.1.1"
+  "pandas": "3.1.1",
+  "commit": "abde8404b5e83ae4f3e0bbc7192c71073694c791",
+  "dirty": false
  },
  "config": {
   "quick": false,
@@ -58,9 +60,9 @@
   "N_filter": 10000
  },
  "config_hash": "183e4076d542bbe8",
- "started_at": "2026-11-29T16:18:58Z",
- "finished_at": "2026-11-29T16:31:17Z",
- "runtime_seconds": 738.72,
+ "started_at": "2026-12-09T12:15:20Z",
+ "finished_at": "2026-12-09T12:25:02Z",
+ "runtime_seconds": 581.25,
  "data_provenance": [
   {
    "dataset": "market_return",

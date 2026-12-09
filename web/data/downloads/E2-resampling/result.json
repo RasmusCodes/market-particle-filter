@@ -1,7 +1,7 @@
 {
  "schema": "marketpf.experiment-result/1",
  "experiment_id": "E2-resampling",
- "run_id": "E2-resampling-20261129T161117-d1bc54",
+ "run_id": "E2-resampling-20261209T120742-973c15",
  "title": "When does resampling cause information loss?",
  "question": "When does resampling help, when does it only add noise, and what does it do to the particles' past?",
  "method": "repeated resampling of fixed weighted samples; 4 schemes x 7 ESS thresholds x 3 information regimes on the local-level model (exact Kalman reference); genealogies; delayed channels vs augmented Kalman",
@@ -18,7 +18,9 @@
   "language": "python",
   "python": "3.12.10",
   "numpy": "2.5.5",
-  "pandas": "3.1.1"
+  "pandas": "3.1.1",
+  "commit": "abde8404b5e83ae4f3e0bbc7192c71073694c791",
+  "dirty": false
  },
  "config": {
   "quick": false,
@@ -33,9 +35,9 @@
   ]
  },
  "config_hash": "25a56f4140851cd2",
- "started_at": "2026-11-29T16:11:17Z",
- "finished_at": "2026-11-29T16:13:20Z",
- "runtime_seconds": 122.24,
+ "started_at": "2026-12-09T12:07:42Z",
+ "finished_at": "2026-12-09T12:09:24Z",
+ "runtime_seconds": 102.29,
  "data_provenance": [],
  "answer": {
   "text": "Resampling destroys information whenever the weights were not degenerate. With uniform weights, multinomial resampling adds 0.97x the variance of an iid sample while systematic adds 0.00x. With noisy observations (weights nearly equal) resampling every step gives a filter error of 0.062 posterior sds against 0.061 for resampling only when ESS < N/2; with precise observations never resampling collapses (error 26.29 vs 0.127). The loss that adaptive schedules cannot avoid is path diversity: a precise channel delayed by 40 steps is filtered with error 0.275 posterior sds against 0.046 without delay, because the particles' ancestors at that lag have coalesced.",

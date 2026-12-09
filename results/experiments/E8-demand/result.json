@@ -1,7 +1,7 @@
 {
  "schema": "marketpf.experiment-result/1",
  "experiment_id": "E8-demand",
- "run_id": "E8-demand-20261203T121427-6362b7",
+ "run_id": "E8-demand-20261209T123647-3e332d",
  "title": "Demand strength of hardware and semiconductor makers",
  "question": "Does fusing industry production, peers' results, analyst revisions, Wikipedia attention and stock returns into a latent demand state nowcast reported revenue growth better than history alone?",
  "method": "56 companies (formed 2015-12-31), weekly point-in-time channels with delays and mixed frequencies; revenue as first filed with the SEC (Compustat's stored values as a comparison); calibration 2005-2016; nowcasts the week before each 2019-2026 first public disclosure; Kalman and particle filters",
@@ -21,8 +21,8 @@
   "python": "3.12.10",
   "numpy": "2.5.5",
   "pandas": "3.1.1",
-  "commit": "a1335d444fe62f8e42c81c0b5121e56cec32ee56",
-  "dirty": true
+  "commit": "abde8404b5e83ae4f3e0bbc7192c71073694c791",
+  "dirty": false
  },
  "config": {
   "quick": false,
@@ -80,9 +80,9 @@
   "fund_source": "sec (headline); compustat (comparison)"
  },
  "config_hash": "4ebb0da9a3fa2a96",
- "started_at": "2026-12-03T12:14:27Z",
- "finished_at": "2026-12-03T12:16:10Z",
- "runtime_seconds": 103.08,
+ "started_at": "2026-12-09T12:36:47Z",
+ "finished_at": "2026-12-09T12:39:56Z",
+ "runtime_seconds": 188.47,
  "data_provenance": [
   {
    "dataset": "fundamentals",

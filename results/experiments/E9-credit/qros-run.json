@@ -17,7 +17,9 @@
   "language": "python",
   "python": "3.12.10",
   "numpy": "2.5.5",
-  "pandas": "3.1.1"
+  "pandas": "3.1.1",
+  "commit": "abde8404b5e83ae4f3e0bbc7192c71073694c791",
+  "dirty": false
  },
  "params": {
   "quick": false,
@@ -73,6 +75,6 @@
   }
  },
  "seed": 20261127,
- "started_at": "2026-11-30T06:59:59Z",
- "finished_at": "2026-11-30T07:00:26Z"
+ "started_at": "2026-12-09T12:39:57Z",
+ "finished_at": "2026-12-09T12:40:13Z"
 }

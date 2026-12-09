@@ -1,7 +1,7 @@
 {
  "schema": "marketpf.experiment-result/1",
  "experiment_id": "E5-fusion",
- "run_id": "E5-fusion-20261129T161726-0a3a0a",
+ "run_id": "E5-fusion-20261209T121359-da2aab",
  "title": "Can multiple noisy observations improve fair-value estimates? (synthetic)",
  "question": "When the true fair value is known, how much do analyst targets and fundamental anchors add to what the price says, and how does fusion fail when channel errors are persistent, correlated or biased?",
  "method": "simulated 10-year weekly worlds; exact Kalman filter for Gaussian worlds (optimal), particle filter for heavy-tailed/jump worlds; 40 worlds per setting",
@@ -19,7 +19,9 @@
   "language": "python",
   "python": "3.12.10",
   "numpy": "2.5.5",
-  "pandas": "3.1.1"
+  "pandas": "3.1.1",
+  "commit": "abde8404b5e83ae4f3e0bbc7192c71073694c791",
+  "dirty": false
  },
  "config": {
   "quick": false,
@@ -58,9 +60,9 @@
   }
  },
  "config_hash": "43f0f4a9a8607836",
- "started_at": "2026-11-29T16:17:26Z",
- "finished_at": "2026-11-29T16:18:58Z",
- "runtime_seconds": 92.27,
+ "started_at": "2026-12-09T12:13:59Z",
+ "finished_at": "2026-12-09T12:15:20Z",
+ "runtime_seconds": 80.1,
  "data_provenance": [],
  "answer": {
   "text": "Yes, in a world where the assumptions hold. Price alone pins fair value down to an RMSE of 0.079 (log points); adding targets and fundamental anchors cuts it to 0.047 (-40%) with 90% intervals that still cover 90%. Each extra independent quarterly anchor helps less than the last (RMSE for K = 0, 1, 2, 4, 8: 0.084 / 0.079 / 0.079 / 0.071 / 0.067), far from the 1/sqrt(K) of independent replicates, because weekly prices already carry most of the information and anchors arrive quarterly. Two ways it goes wrong: ignoring the persistence of analyst errors barely changes the error (0.056) but makes the filter overconfident (coverage 58%); with anchor errors correlated at 0.9, a filter assuming independence covers 80% instead of 90%. A channel with a misjudged bias moves the whole posterior.",

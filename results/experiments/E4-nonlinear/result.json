@@ -1,7 +1,7 @@
 {
  "schema": "marketpf.experiment-result/1",
  "experiment_id": "E4-nonlinear",
- "run_id": "E4-nonlinear-20261130T143702-f4ea89",
+ "run_id": "E4-nonlinear-20261209T121217-0f11f2",
  "title": "When do nonlinear models outperform Kalman filters?",
  "question": "As nonlinearity, tail weight, jump intensity and volatility-of-volatility grow, when does the particle filter beat the Kalman filter and its extended/unscented variants?",
  "method": "five dials from Kalman-exact to Kalman-wrong; 20 datasets per level; RMSE vs truth, 90% coverage, log predictive score",
@@ -21,7 +21,9 @@
   "language": "python",
   "python": "3.12.10",
   "numpy": "2.5.5",
-  "pandas": "3.1.1"
+  "pandas": "3.1.1",
+  "commit": "abde8404b5e83ae4f3e0bbc7192c71073694c791",
+  "dirty": false
  },
  "config": {
   "quick": false,
@@ -31,9 +33,9 @@
   "T": 200
  },
  "config_hash": "e922de77257d9709",
- "started_at": "2026-11-30T14:37:02Z",
- "finished_at": "2026-11-30T14:40:46Z",
- "runtime_seconds": 224.14,
+ "started_at": "2026-12-09T12:12:17Z",
+ "finished_at": "2026-12-09T12:13:59Z",
+ "runtime_seconds": 102.23,
  "data_provenance": [],
  "answer": {
   "text": "Ratios of pooled RMSE, Kalman-type / particle filter (above 1 the particle filter is more accurate), with paired t-statistics over 20 datasets. Bimodal UNGM: EKF 4.5x, UKF 1.7x. Heavy-tailed noise: 1.00x at nu=30 rising to 1.26x at nu=2.5. Jumps: 1.06x at 0.5% per step, 1.19x at 10%. Stochastic volatility: the log-r^2 Kalman filter 1.05x-1.15x. Strong but smooth nonlinearity is the exception: at kappa=2 the EKF is 1.30x, but the UKF's point estimate is 0.82x the particle filter's error (t = -0.99, particle filter better in 7 of 20 datasets: not significant); the posterior there is bimodal and the UKF commits to the mode the dynamics favour. For the whole predictive distribution the particle filter is far better (0.64 nats per step in log score).",

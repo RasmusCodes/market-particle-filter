@@ -1,7 +1,7 @@
 {
  "schema": "marketpf.experiment-result/1",
  "experiment_id": "E7-fairvalue",
- "run_id": "E7-fairvalue-20261204T003508-455d38",
+ "run_id": "E7-fairvalue-20261209T122502-1566fd",
  "title": "Probabilistic fair value on 53 large caps",
  "question": "On real data, do analyst targets and fundamental anchors improve the fair-value posterior's forecasts of future prices, and does the estimated value gap predict returns out of sample?",
  "method": "weekly point-in-time panel 2003-2026 (Compustat prices, I/B/E/S targets, first-reported SEC XBRL fundamentals); pooled Gaussian MLE on 2008-2015; Kalman and heavy-tailed particle filters; test 2019-2026: CRPS/log score/coverage vs random walk with DM tests, rank ICs and quintile spreads after costs",
@@ -21,8 +21,8 @@
   "python": "3.12.10",
   "numpy": "2.5.5",
   "pandas": "3.1.1",
-  "commit": "a1335d444fe62f8e42c81c0b5121e56cec32ee56",
-  "dirty": true
+  "commit": "abde8404b5e83ae4f3e0bbc7192c71073694c791",
+  "dirty": false
  },
  "config": {
   "quick": false,
@@ -225,9 +225,9 @@
   }
  },
  "config_hash": "017db8f89711da23",
- "started_at": "2026-12-04T00:35:08Z",
- "finished_at": "2026-12-04T00:53:19Z",
- "runtime_seconds": 1091.1,
+ "started_at": "2026-12-09T12:25:02Z",
+ "finished_at": "2026-12-09T12:36:47Z",
+ "runtime_seconds": 704.63,
  "data_provenance": [
   {
    "dataset": "prices",

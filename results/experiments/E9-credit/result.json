@@ -1,7 +1,7 @@
 {
  "schema": "marketpf.experiment-result/1",
  "experiment_id": "E9-credit",
- "run_id": "E9-credit-20261130T065959-abfbb8",
+ "run_id": "E9-credit-20261209T123957-7075a7",
  "title": "Latent credit risk: Wolfspeed before its 2025 Chapter 11",
  "question": "What does a Merton particle filter with trading noise say about a real issuer's default probability, week by week, as its equity collapses?",
  "method": "weekly Compustat equity value and report-date debt 2018-2025; sigma_A and noise by profile particle likelihood on 2018-2021; 20,000-particle filter; one-year PD posterior vs deterministic inversion",
@@ -20,7 +20,9 @@
   "language": "python",
   "python": "3.12.10",
   "numpy": "2.5.5",
-  "pandas": "3.1.1"
+  "pandas": "3.1.1",
+  "commit": "abde8404b5e83ae4f3e0bbc7192c71073694c791",
+  "dirty": false
  },
  "config": {
   "quick": false,
@@ -50,9 +52,9 @@
   ]
  },
  "config_hash": "07a142f979ddf4a6",
- "started_at": "2026-11-30T06:59:59Z",
- "finished_at": "2026-11-30T07:00:26Z",
- "runtime_seconds": 27.3,
+ "started_at": "2026-12-09T12:39:57Z",
+ "finished_at": "2026-12-09T12:40:13Z",
+ "runtime_seconds": 15.78,
  "data_provenance": [
   {
    "dataset": "prices",

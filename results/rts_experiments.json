@@ -5,7 +5,7 @@
    "rmse": 0.0460430141,
    "n_obs": 23.0
   },
-  "logged": "2026-11-29T16:11:17Z",
+  "logged": "2026-12-09T12:07:41Z",
   "oos": false,
   "costs": null,
   "result_kind": "simulation",
@@ -14,7 +14,7 @@
   "verdict": "yes: slope -0.52 (theory -0.50); at T = 200 and N = 1,000 the error is 4.6% of the posterior sd",
   "dataset": "simulated local-level model (exact answer known)",
   "experiment_id": "E1-particles",
-  "run_id": "E1-particles-20261129T160628-5a23fc",
+  "run_id": "E1-particles-20261209T120152-f8025d",
   "data_class": "synthetic",
   "model_version": "mpf-1.0.0",
   "note": "rmse = error of the filtered mean in posterior sds at T = 200, N = 1,000; n_obs = (T, N) settings"
@@ -24,7 +24,7 @@
   "metrics": {
    "rmse": 0.0612354166
   },
-  "logged": "2026-11-29T16:13:20Z",
+  "logged": "2026-12-09T12:09:24Z",
   "oos": false,
   "costs": null,
   "result_kind": "simulation",
@@ -33,7 +33,7 @@
   "verdict": "yes: error 0.061 posterior sds adaptive against 0.062 resampling every step; never resampling collapses (26.3)",
   "dataset": "simulated local-level models",
   "experiment_id": "E2-resampling",
-  "run_id": "E2-resampling-20261129T161117-d1bc54",
+  "run_id": "E2-resampling-20261209T120742-973c15",
   "data_class": "synthetic",
   "model_version": "mpf-1.0.0",
   "note": "rmse in posterior sds"
@@ -43,7 +43,7 @@
   "metrics": {
    "rmse": 0.2746887773
   },
-  "logged": "2026-11-29T16:13:20Z",
+  "logged": "2026-12-09T12:09:24Z",
   "oos": false,
   "costs": null,
   "result_kind": "simulation",
@@ -52,7 +52,7 @@
   "verdict": "yes: a precise channel delayed 40 steps is filtered with error 0.275 posterior sds against 0.046 without delay",
   "dataset": "simulated local-level model with a delayed channel",
   "experiment_id": "E2-resampling",
-  "run_id": "E2-resampling-20261129T161117-d1bc54",
+  "run_id": "E2-resampling-20261209T120742-973c15",
   "data_class": "synthetic",
   "model_version": "mpf-1.0.0",
   "note": "rmse in posterior sds"
@@ -62,7 +62,7 @@
   "metrics": {
    "rmse": 0.0405280039
   },
-  "logged": "2026-11-29T16:15:56Z",
+  "logged": "2026-12-09T12:12:16Z",
   "oos": false,
   "costs": null,
   "result_kind": "simulation",
@@ -71,7 +71,7 @@
   "verdict": "yes: with 2% outliers of 50 noise sds the Student-t filter's error is 0.0405 against 0.2388 for the Kalman filter; it costs +3.1% without outliers",
   "dataset": "simulated local level with injected outliers",
   "experiment_id": "E3-outliers",
-  "run_id": "E3-outliers-20261129T161320-71849e",
+  "run_id": "E3-outliers-20261209T120924-a8347e",
   "data_class": "synthetic",
   "model_version": "mpf-1.0.0",
   "note": ""
@@ -82,7 +82,7 @@
    "t_stat": 5.434891,
    "n_obs": 20.0
   },
-  "logged": "2026-11-30T14:40:46Z",
+  "logged": "2026-12-09T12:13:59Z",
   "oos": false,
   "costs": null,
   "result_kind": "simulation",
@@ -91,7 +91,7 @@
   "verdict": "particle filter more accurate: RMSE ratio 4.47, better in 20 of 20 datasets",
   "dataset": "20 simulated datasets per setting",
   "experiment_id": "E4-nonlinear",
-  "run_id": "E4-nonlinear-20261130T143702-f4ea89",
+  "run_id": "E4-nonlinear-20261209T121217-0f11f2",
   "data_class": "synthetic",
   "model_version": "mpf-1.0.0",
   "note": "t_stat = paired t of the squared-error difference (Kalman-type minus particle filter)"
@@ -102,7 +102,7 @@
    "t_stat": 26.767798,
    "n_obs": 20.0
   },
-  "logged": "2026-11-30T14:40:46Z",
+  "logged": "2026-12-09T12:13:59Z",
   "oos": false,
   "costs": null,
   "result_kind": "simulation",
@@ -111,7 +111,7 @@
   "verdict": "particle filter more accurate: RMSE ratio 1.65, better in 20 of 20 datasets",
   "dataset": "20 simulated datasets per setting",
   "experiment_id": "E4-nonlinear",
-  "run_id": "E4-nonlinear-20261130T143702-f4ea89",
+  "run_id": "E4-nonlinear-20261209T121217-0f11f2",
   "data_class": "synthetic",
   "model_version": "mpf-1.0.0",
   "note": "t_stat = paired t of the squared-error difference (Kalman-type minus particle filter)"
@@ -122,7 +122,7 @@
    "t_stat": 5.1220159,
    "n_obs": 20.0
   },
-  "logged": "2026-11-30T14:40:46Z",
+  "logged": "2026-12-09T12:13:59Z",
   "oos": false,
   "costs": null,
   "result_kind": "simulation",
@@ -131,7 +131,7 @@
   "verdict": "particle filter more accurate: RMSE ratio 1.26, better in 20 of 20 datasets",
   "dataset": "20 simulated datasets per setting",
   "experiment_id": "E4-nonlinear",
-  "run_id": "E4-nonlinear-20261130T143702-f4ea89",
+  "run_id": "E4-nonlinear-20261209T121217-0f11f2",
   "data_class": "synthetic",
   "model_version": "mpf-1.0.0",
   "note": "t_stat = paired t of the squared-error difference (Kalman-type minus particle filter)"
@@ -142,7 +142,7 @@
    "t_stat": 10.993618,
    "n_obs": 20.0
   },
-  "logged": "2026-11-30T14:40:46Z",
+  "logged": "2026-12-09T12:13:59Z",
   "oos": false,
   "costs": null,
   "result_kind": "simulation",
@@ -151,7 +151,7 @@
   "verdict": "particle filter more accurate: RMSE ratio 1.19, better in 20 of 20 datasets",
   "dataset": "20 simulated datasets per setting",
   "experiment_id": "E4-nonlinear",
-  "run_id": "E4-nonlinear-20261130T143702-f4ea89",
+  "run_id": "E4-nonlinear-20261209T121217-0f11f2",
   "data_class": "synthetic",
   "model_version": "mpf-1.0.0",
   "note": "t_stat = paired t of the squared-error difference (Kalman-type minus particle filter)"
@@ -162,7 +162,7 @@
    "t_stat": 10.217925,
    "n_obs": 20.0
   },
-  "logged": "2026-11-30T14:40:46Z",
+  "logged": "2026-12-09T12:13:59Z",
   "oos": false,
   "costs": null,
   "result_kind": "simulation",
@@ -171,7 +171,7 @@
   "verdict": "particle filter more accurate: RMSE ratio 1.17, better in 20 of 20 datasets",
   "dataset": "20 simulated datasets per setting",
   "experiment_id": "E4-nonlinear",
-  "run_id": "E4-nonlinear-20261130T143702-f4ea89",
+  "run_id": "E4-nonlinear-20261209T121217-0f11f2",
   "data_class": "synthetic",
   "model_version": "mpf-1.0.0",
   "note": "t_stat = paired t of the squared-error difference (Kalman-type minus particle filter)"
@@ -182,7 +182,7 @@
    "t_stat": -0.99168013,
    "n_obs": 20.0
   },
-  "logged": "2026-11-30T14:40:46Z",
+  "logged": "2026-12-09T12:13:59Z",
   "oos": false,
   "costs": null,
   "result_kind": "simulation",
@@ -191,7 +191,7 @@
   "verdict": "not significantly different: RMSE ratio 0.82, particle filter better in 7 of 20 datasets",
   "dataset": "20 simulated datasets per setting",
   "experiment_id": "E4-nonlinear",
-  "run_id": "E4-nonlinear-20261130T143702-f4ea89",
+  "run_id": "E4-nonlinear-20261209T121217-0f11f2",
   "data_class": "synthetic",
   "model_version": "mpf-1.0.0",
   "note": "t_stat = paired t of the squared-error difference (Kalman-type minus particle filter)"
@@ -201,7 +201,7 @@
   "metrics": {
    "rmse": 0.0474328128
   },
-  "logged": "2026-11-29T16:18:58Z",
+  "logged": "2026-12-09T12:15:20Z",
   "oos": false,
   "costs": null,
   "result_kind": "simulation",
@@ -210,7 +210,7 @@
   "verdict": "yes: RMSE 0.047 with all channels against 0.079 with price only; 90% intervals cover 90%",
   "dataset": "simulated fair-value world (known truth)",
   "experiment_id": "E5-fusion",
-  "run_id": "E5-fusion-20261129T161726-0a3a0a",
+  "run_id": "E5-fusion-20261209T121359-da2aab",
   "data_class": "synthetic",
   "model_version": "mpf-1.0.0",
   "note": "rmse in log points"
@@ -220,7 +220,7 @@
   "metrics": {
    "rmse": 0.056016734
   },
-  "logged": "2026-11-29T16:18:58Z",
+  "logged": "2026-12-09T12:15:20Z",
   "oos": false,
   "costs": null,
   "result_kind": "simulation",
@@ -229,7 +229,7 @@
   "verdict": "yes: 90% intervals cover 58%",
   "dataset": "simulated fair-value world (known truth)",
   "experiment_id": "E5-fusion",
-  "run_id": "E5-fusion-20261129T161726-0a3a0a",
+  "run_id": "E5-fusion-20261209T121359-da2aab",
   "data_class": "synthetic",
   "model_version": "mpf-1.0.0",
   "note": "rmse in log points"
@@ -241,7 +241,7 @@
    "p_value": 2.4652415e-05,
    "n_obs": 5470.0
   },
-  "logged": "2026-11-29T16:31:17Z",
+  "logged": "2026-12-09T12:25:02Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
@@ -250,7 +250,7 @@
   "verdict": "better than GARCH (p < 0.001)",
   "dataset": "Ken French daily US market return (open data)",
   "experiment_id": "E6-volatility",
-  "run_id": "E6-volatility-20261129T161858-f754c5",
+  "run_id": "E6-volatility-20261209T121520-cd7c18",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": ""
@@ -262,7 +262,7 @@
    "p_value": 0.0020625508,
    "n_obs": 5470.0
   },
-  "logged": "2026-11-29T16:31:17Z",
+  "logged": "2026-12-09T12:25:02Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
@@ -271,7 +271,7 @@
   "verdict": "better than GARCH (p = 0.002)",
   "dataset": "Ken French daily US market return (open data)",
   "experiment_id": "E6-volatility",
-  "run_id": "E6-volatility-20261129T161858-f754c5",
+  "run_id": "E6-volatility-20261209T121520-cd7c18",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": ""
@@ -283,7 +283,7 @@
    "p_value": 0.0017880091,
    "n_obs": 5470.0
   },
-  "logged": "2026-11-29T16:31:17Z",
+  "logged": "2026-12-09T12:25:02Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
@@ -292,7 +292,7 @@
   "verdict": "worse than GARCH (p = 0.002)",
   "dataset": "Ken French daily US market return (open data)",
   "experiment_id": "E6-volatility",
-  "run_id": "E6-volatility-20261129T161858-f754c5",
+  "run_id": "E6-volatility-20261209T121520-cd7c18",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": ""
@@ -304,7 +304,7 @@
    "p_value": 1.6783106e-05,
    "n_obs": 5470.0
   },
-  "logged": "2026-11-29T16:31:17Z",
+  "logged": "2026-12-09T12:25:02Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
@@ -313,7 +313,7 @@
   "verdict": "worse than GARCH (p < 0.001)",
   "dataset": "Ken French daily US market return (open data)",
   "experiment_id": "E6-volatility",
-  "run_id": "E6-volatility-20261129T161858-f754c5",
+  "run_id": "E6-volatility-20261209T121520-cd7c18",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": ""
@@ -325,7 +325,7 @@
    "p_value": 1.1233731e-05,
    "n_obs": 400.0
   },
-  "logged": "2026-12-04T00:53:19Z",
+  "logged": "2026-12-09T12:36:47Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
@@ -334,7 +334,7 @@
   "verdict": "worse than a random walk (CRPS 0.0874 vs 0.0806, p < 0.001)",
   "dataset": "53 US large caps: Compustat prices, I/B/E/S targets, first-reported SEC fundamentals",
   "experiment_id": "E7-fairvalue",
-  "run_id": "E7-fairvalue-20261204T003508-455d38",
+  "run_id": "E7-fairvalue-20261209T122502-1566fd",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": "n_obs = forecast dates"
@@ -345,7 +345,7 @@
    "t_stat": 2.1865394,
    "p_value": 0.029356379
   },
-  "logged": "2026-12-04T00:53:19Z",
+  "logged": "2026-12-09T12:36:47Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
@@ -354,7 +354,7 @@
   "verdict": "depends on the fitted persistence: worse under the fit on first prints (t +2.2), better under the fit on Compustat's history (t -9.0)",
   "dataset": "53 US large caps: Compustat prices, I/B/E/S targets, first-reported SEC fundamentals",
   "experiment_id": "E7-fairvalue",
-  "run_id": "E7-fairvalue-20261204T003508-455d38",
+  "run_id": "E7-fairvalue-20261209T122502-1566fd",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": "table parameter_sensitivity: data source x parameter fit"
@@ -366,7 +366,7 @@
    "t_stat": 0.66480313,
    "n_obs": 400.0
   },
-  "logged": "2026-12-04T00:53:19Z",
+  "logged": "2026-12-09T12:36:47Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
@@ -375,7 +375,7 @@
   "verdict": "not supported (rank IC +0.020, Newey-West t 0.66)",
   "dataset": "53 US large caps: Compustat prices, I/B/E/S targets, first-reported SEC fundamentals",
   "experiment_id": "E7-fairvalue",
-  "run_id": "E7-fairvalue-20261204T003508-455d38",
+  "run_id": "E7-fairvalue-20261209T122502-1566fd",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": ""
@@ -387,7 +387,7 @@
    "t_stat": 0.048987523,
    "n_obs": 103.0
   },
-  "logged": "2026-12-04T00:53:19Z",
+  "logged": "2026-12-09T12:36:47Z",
   "oos": true,
   "costs": "stated",
   "result_kind": "historical_backtest",
@@ -396,7 +396,7 @@
   "verdict": "-4.7% a year after 40 bp per rebalance",
   "dataset": "53 US large caps: Compustat prices, I/B/E/S targets, first-reported SEC fundamentals",
   "experiment_id": "E7-fairvalue",
-  "run_id": "E7-fairvalue-20261204T003508-455d38",
+  "run_id": "E7-fairvalue-20261209T122502-1566fd",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": "ann_return is a fraction (net of costs); t_stat is for the gross spread"
@@ -409,7 +409,7 @@
    "p_value": 0.56544651,
    "n_obs": 1197.0
   },
-  "logged": "2026-12-03T12:16:10Z",
+  "logged": "2026-12-09T12:39:56Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
@@ -418,7 +418,7 @@
   "verdict": "not better than the AR(1) (18.3 vs 18.5 pp, p = 0.565)",
   "dataset": "56 hardware and semiconductor makers: first-reported SEC revenue, ALFRED, I/B/E/S, Wikimedia, prices",
   "experiment_id": "E8-demand",
-  "run_id": "E8-demand-20261203T121427-6362b7",
+  "run_id": "E8-demand-20261209T123647-3e332d",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": "rmse in percentage points of YoY growth"
@@ -431,7 +431,7 @@
    "p_value": 6.0792367e-05,
    "n_obs": 1197.0
   },
-  "logged": "2026-12-03T12:16:10Z",
+  "logged": "2026-12-09T12:39:56Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
@@ -440,7 +440,7 @@
   "verdict": "yes (18.3 vs 18.7 pp, p < 0.001), but only level with the AR(1)",
   "dataset": "56 hardware and semiconductor makers: first-reported SEC revenue, ALFRED, I/B/E/S, Wikimedia, prices",
   "experiment_id": "E8-demand",
-  "run_id": "E8-demand-20261203T121427-6362b7",
+  "run_id": "E8-demand-20261209T123647-3e332d",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": "rmse in percentage points of YoY growth"
@@ -453,7 +453,7 @@
    "p_value": 1.0,
    "n_obs": 1197.0
   },
-  "logged": "2026-12-03T12:16:10Z",
+  "logged": "2026-12-09T12:39:56Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
@@ -462,7 +462,7 @@
   "verdict": "not better after a Holm correction for 10 comparisons (p = 0.175, adjusted 1.00)",
   "dataset": "56 hardware and semiconductor makers: first-reported SEC revenue, ALFRED, I/B/E/S, Wikimedia, prices",
   "experiment_id": "E8-demand",
-  "run_id": "E8-demand-20261203T121427-6362b7",
+  "run_id": "E8-demand-20261209T123647-3e332d",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": "p_value is Holm-adjusted; rmse in percentage points"

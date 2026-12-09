@@ -18,8 +18,8 @@
   "python": "3.12.10",
   "numpy": "2.5.5",
   "pandas": "3.1.1",
-  "commit": "a1335d444fe62f8e42c81c0b5121e56cec32ee56",
-  "dirty": true
+  "commit": "abde8404b5e83ae4f3e0bbc7192c71073694c791",
+  "dirty": false
  },
  "params": {
   "quick": false,
@@ -147,6 +147,6 @@
   }
  },
  "seed": 20261127,
- "started_at": "2026-12-03T12:14:27Z",
- "finished_at": "2026-12-03T12:16:10Z"
+ "started_at": "2026-12-09T12:36:47Z",
+ "finished_at": "2026-12-09T12:39:56Z"
 }
