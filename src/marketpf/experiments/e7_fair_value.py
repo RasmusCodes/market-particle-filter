@@ -38,7 +38,7 @@ from scipy import stats
 
 from marketpf.apps import fair_value as fv
 from marketpf.apps.panel import PanelStore, active_range, build_company, fill_price_gaps, weekly_grid
-from marketpf.core.diagnostics import crps_gaussian, diebold_mariano
+from marketpf.core.diagnostics import crps_gaussian, diebold_mariano, holm_adjust
 from marketpf.data import store
 from marketpf.data.pipeline import load_universe
 from marketpf.experiments.common import Context, Experiment
@@ -319,6 +319,7 @@ def run(ctx: Context) -> dict:
             dms.append({"variant": vname, "h": h, "crps_diff_vs_rw": dm.get("mean_diff"), "dm_t": dm.get("dm_stat"),
                         "p_value": dm.get("p_value"), "n_dates": dm.get("n")})
     summ = summ.merge(pd.DataFrame(dms), on=["variant", "h"], how="left")
+    summ["p_value_holm"] = holm_adjust(summ["p_value"].to_numpy(dtype=float))   # over every variant x horizon vs the RW
     ctx.table("forecast_scores", summ)
     # does adding channels improve the model's own forecasts?  every variant against price only, same DM design
     vs = []
@@ -331,7 +332,9 @@ def run(ctx: Context) -> dict:
             dm = diebold_mariano(d.values, np.zeros(len(d)), h=h)
             vs.append({"variant": vname, "h": h, "crps_diff_vs_price_only": dm.get("mean_diff"),
                        "dm_t": dm.get("dm_stat"), "p_value": dm.get("p_value")})
-    VS = ctx.table("variants_vs_price_only", pd.DataFrame(vs))
+    VS = pd.DataFrame(vs)
+    VS["p_value_holm"] = holm_adjust(VS["p_value"].to_numpy(dtype=float))     # over every variant x horizon
+    VS = ctx.table("variants_vs_price_only", VS)
     fpath = store.data_dir() / "derived" / "e7_forecasts.parquet"     # row level, licensed prices: local only
     fpath.parent.mkdir(parents=True, exist_ok=True)
     F.to_parquet(fpath, index=False)
@@ -499,20 +502,25 @@ def run(ctx: Context) -> dict:
                     + ("the conclusions are the same." if same else "the conclusions differ; see the comparison table."))
         if psens is not None:
             comp_txt = " " + compare_text(psens, train_info, g_("random walk", 13, "crps"))
-    beats_rw = [v for v in list(VARIANTS) if g_(v, 13, "crps_diff_vs_rw") < 0 and g_(v, 13, "p_value") < 0.05]
+    beats_rw = [v for v in list(VARIANTS) if g_(v, 13, "crps_diff_vs_rw") < 0 and g_(v, 13, "p_value_holm") < 0.05]
     sp = pd.DataFrame(spread_rows).set_index("signal")
-    ctx.summary = {"forecast_scores": summ.to_dict("records"), "variants_vs_price_only": vs, "ic": ic_rows,
+    ctx.summary = {"forecast_scores": summ.to_dict("records"), "variants_vs_price_only": VS.to_dict("records"), "ic": ic_rows,
                    "spread": spread_rows, "half_life_weeks": fitted.half_life_weeks(),
                    "showcase": {k: v["summary"] for k, v in show.items()}}
-    # every qualitative statement below is decided by the numbers of this run
+    # every qualitative statement below is decided by the numbers of this run; "better" / "worse" need the
+    # Holm-adjusted p-value (all variant x horizon comparisons with the same baseline) to be below 5%
+    vsi = VS.set_index(["variant", "h"])
+    n_vs = int(VS["p_value"].notna().sum())
     sig = lambda d, p: (d < 0 and p < 0.05, d > 0 and p < 0.05)          # (significantly better, significantly worse)
     a13 = vsi.loc[("all channels", 13)]
-    better13, worse13 = sig(a13["crps_diff_vs_price_only"], a13["p_value"])
+    better13, worse13 = sig(a13["crps_diff_vs_price_only"], a13["p_value_holm"])
     wv = vsi.loc[("all channels, anchor errors assumed white", 13)]
-    white_better, _ = sig(wv["crps_diff_vs_price_only"], wv["p_value"])
+    white_better, _ = sig(wv["crps_diff_vs_price_only"], wv["p_value_holm"])
     pf13 = vsi.loc[("all channels (PF, heavy tails)", 13)]
-    pf_better, pf_worse = sig(pf13["crps_diff_vs_price_only"], pf13["p_value"])
+    pf_better, pf_worse = sig(pf13["crps_diff_vs_price_only"], pf13["p_value_holm"])
     verb = ("improves" if better13 else "worsens" if worse13 else "does not significantly change")
+    if not better13 and not worse13 and a13["p_value"] < 0.05:
+        verb += f" (nominally {'better' if a13['crps_diff_vs_price_only'] < 0 else 'worse'}, but not after the correction)"
     s_white = ("" if not better13 else
                f"As in the simulations of E5, that gain depends on modelling the anchors' persistent error: treated as "
                f"white noise the same channels no longer improve on price alone (p {wv['p_value']:.2f}). " if not white_better
@@ -538,7 +546,8 @@ def run(ctx: Context) -> dict:
     text = (f"Fitted on 2008-2015, the model says mispricing has a half-life of {fitted.half_life_weeks():.0f} weeks. "
             f"Out of sample (2019-2026, {len(comps)} companies) adding channels {verb} the model's own 13-week price "
             f"forecasts: CRPS {g_('price only', 13, 'crps'):.4f} with price only, {g_('all channels', 13, 'crps'):.4f} "
-            f"with targets and anchors (DM t {a13['dm_t']:.2f}, p {a13['p_value']:.3f}; 52 weeks: "
+            f"with targets and anchors (DM t {a13['dm_t']:.2f}, p {a13['p_value']:.3f}, Holm-adjusted over the {n_vs} "
+            f"variant-horizon comparisons {a13['p_value_holm']:.3f}; 52 weeks: "
             f"{g_('price only', 52, 'crps'):.4f} vs {g_('all channels', 52, 'crps'):.4f}, p "
             f"{vsi.loc[('all channels', 52), 'p_value']:.3f}). " + s_white + s_pf + s_rw
             + f"90% intervals cover {g_('all channels', 13, 'coverage90'):.0%} at 13 weeks and "

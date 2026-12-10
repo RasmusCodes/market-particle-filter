@@ -437,7 +437,8 @@ const RESEARCH_VIEWS = {
     tb.innerHTML = `<h4>Out-of-sample scores, 2005-2026 (one step ahead, frozen parameters)</h4>` + table(W.scores,
       [{ label: "model", key: "model" }, { label: "log score / day", key: "mean_logscore", fmt: (v) => v.toFixed(4) }, { label: "QLIKE", key: "mean_qlike", fmt: (v) => v.toFixed(3) },
         { label: "90% coverage", key: "coverage90", fmt: (v) => pct(v) }, { label: "DM t vs GARCH (log score; <0 = better)", key: "dm_logscore_vs_garch_t", fmt: (v) => v.toFixed(2) },
-        { label: "p", key: "dm_logscore_vs_garch_p", fmt: (v) => v.toFixed(3) }, { label: "DM t (QLIKE)", key: "dm_qlike_vs_garch_t", fmt: (v) => v.toFixed(2) }]);
+        { label: "p", key: "dm_logscore_vs_garch_p", fmt: (v) => v.toFixed(3) }, { label: "Holm p", key: "dm_logscore_vs_garch_p_holm", fmt: (v) => v.toFixed(3) },
+        { label: "DM t (QLIKE)", key: "dm_qlike_vs_garch_t", fmt: (v) => v.toFixed(2) }, { label: "Holm p (QLIKE)", key: "dm_qlike_vs_garch_p_holm", fmt: (v) => v.toFixed(3) }]);
     host.append(tb);
   },
   "E7-fairvalue": (host, D) => {
@@ -447,10 +448,13 @@ const RESEARCH_VIEWS = {
     const vs = (s.variants_vs_price_only || []).filter((r) => [13, 52].includes(r.h));
     tb.innerHTML = `<h4>Do extra channels improve the model's own forecasts? Each variant vs price only</h4>` + table(vs,
       [{ label: "variant", key: "variant" }, { label: "h (weeks)", key: "h", fmt: (v) => String(v) }, { label: "CRPS − price only", key: "crps_diff_vs_price_only", fmt: (v) => v.toFixed(4) },
-        { label: "DM t", key: "dm_t", fmt: (v) => v.toFixed(2) }, { label: "p", key: "p_value", fmt: (v) => v.toFixed(3) }])
+        { label: "DM t", key: "dm_t", fmt: (v) => v.toFixed(2) }, { label: "p", key: "p_value", fmt: (v) => v.toFixed(3) },
+        { label: "Holm p", key: "p_value_holm", fmt: (v) => v.toFixed(3) }])
       + `<h4>Price forecasts from the fair-value posterior vs a random walk, 2019-2026</h4>` + table(fs,
       [{ label: "variant", key: "variant" }, { label: "h (weeks)", key: "h", fmt: (v) => String(v) }, { label: "CRPS", key: "crps", fmt: (v) => v.toFixed(4) },
-        { label: "90% coverage", key: "coverage90", fmt: (v) => pct(v) }, { label: "CRPS − RW", key: "crps_diff_vs_rw", fmt: (v) => v.toFixed(4) }, { label: "DM p", key: "p_value", fmt: (v) => v.toFixed(3) }])
+        { label: "90% coverage", key: "coverage90", fmt: (v) => pct(v) }, { label: "CRPS − RW", key: "crps_diff_vs_rw", fmt: (v) => v.toFixed(4) }, { label: "DM p", key: "p_value", fmt: (v) => v.toFixed(3) },
+        { label: "Holm p", key: "p_value_holm", fmt: (v) => v.toFixed(3) }])
+      + `<p class="mpf-small mpf-muted">Holm p: adjusted for every variant and horizon compared with the same baseline; "better" or "worse" in the answer needs it below 0.05.</p>`
       + `<h4>Does the value gap predict returns? (weekly rank IC, Newey-West t)</h4>` + table(s.ic || [],
         [{ label: "signal", key: "signal" }, { label: "h", key: "h", fmt: (v) => String(v) }, { label: "weeks", key: "n_weeks", fmt: (v) => String(v) }, { label: "mean IC", key: "mean_ic", fmt: (v) => v.toFixed(3) }, { label: "NW t", key: "nw_t", fmt: (v) => v.toFixed(2) }, { label: "IC > 0", key: "share_positive", fmt: (v) => pct(v, 0) }])
       + `<h4>Quintile spread (most minus least undervalued), 4-week holding</h4>` + table(s.spread || [],

@@ -90,6 +90,8 @@ Real data: see [docs/DATA.md](docs/DATA.md) (`python -m marketpf fetch all` need
   restatements), with the vendor's restated history kept only as a comparison; universes are formed in the past and keep later delistings;
   parameters are estimated on early windows and frozen; scores are out of sample against simple baselines with
   Diebold-Mariano tests; trading rules are reported after costs.
+- When several variants are compared with the same baseline, p-values are Holm-adjusted (E6, E7, E8), and a
+  real-data result is called better or worse only if it survives the adjustment.
 - Failed experiments and model revisions are reported with the original specification's results.
 - The fair-value estimate is a model-implied latent value, not intrinsic value, and **no investment edge is
   claimed**: out of sample, the fair-value model's price forecasts lost to a random walk and its value gap did not

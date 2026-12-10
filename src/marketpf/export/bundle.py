@@ -256,16 +256,17 @@ def rts_experiments() -> list[dict]:
     for code, model, what in [("a", "SV-Gaussian PF", "log score"), ("b", "SV-t PF", "log score"),
                               ("c", "QML Kalman", "log score"), ("d", "SV-Gaussian PF", "QLIKE")]:
         x = s6.loc[model]
-        t, p = (x["dm_logscore_vs_garch_t"], x["dm_logscore_vs_garch_p"]) if what == "log score" else \
-            (x["dm_qlike_vs_garch_t"], x["dm_qlike_vs_garch_p"])
+        loss = "logscore" if what == "log score" else "qlike"
+        t, p = x[f"dm_{loss}_vs_garch_t"], x[f"dm_{loss}_vs_garch_p_holm"]
         better = t < 0 and p < 0.05
         worse = t > 0 and p < 0.05
         out.append(_rts_entry(r, f"MPF-E6{code}: {model} vs GARCH(1,1), one-day {what}", "forecast_evaluation",
                               {"t_stat": t, "p_value": p, "n_obs": x["n_test_days"]}, oos=True,
                               verdict=("better than GARCH" if better else "worse than GARCH" if worse else "no difference")
-                                      + f" ({fmt_p(p)})",
+                                      + f" (Holm-adjusted {fmt_p(p)})",
                               hypothesis=f"Diebold-Mariano test of the daily {what} against GARCH(1,1) (negative t = better)",
-                              period=per6, dataset=ds6))
+                              period=per6, dataset=ds6,
+                              note="p_value is Holm-adjusted over the 8 comparisons with GARCH (4 models x 2 losses)"))
     # E7: fair value of 53 large caps, out of sample
     r = res("E7-fairvalue")
     fs = tab("E7-fairvalue", "forecast_scores").set_index(["variant", "h"])
@@ -277,19 +278,26 @@ def rts_experiments() -> list[dict]:
     ds7 = "53 US large caps: Compustat prices, I/B/E/S targets, first-reported SEC fundamentals"
     a = fs.loc[("all channels", 13)]
     out.append(_rts_entry(r, "MPF-E7a: fair-value posterior vs random walk, 13-week price forecasts", "forecast_evaluation",
-                          {"t_stat": a["dm_t"], "p_value": a["p_value"], "n_obs": a["n_dates"]}, oos=True,
+                          {"t_stat": a["dm_t"], "p_value": a["p_value_holm"], "n_obs": a["n_dates"]}, oos=True,
                           verdict=("worse than a random walk" if a["crps_diff_vs_rw"] > 0 else "better than a random walk")
-                                  + f" (CRPS {a['crps']:.4f} vs {fs.loc[('random walk', 13), 'crps']:.4f}, {fmt_p(a['p_value'])})",
+                                  + f" (CRPS {a['crps']:.4f} vs {fs.loc[('random walk', 13), 'crps']:.4f}, "
+                                    f"Holm-adjusted {fmt_p(a['p_value_holm'])})",
                           hypothesis="Diebold-Mariano test of 13-week CRPS against a random walk with trailing volatility "
-                                     "(date-averaged, Newey-West)", period=per7, dataset=ds7, note="n_obs = forecast dates"))
+                                     "(date-averaged, Newey-West)", period=per7, dataset=ds7,
+                          note="n_obs = forecast dates; p_value Holm-adjusted over every variant and horizon"))
     v = vs.loc[("all channels", 13)]
     cf = ps.loc[("SEC first reported", "fit on Compustat data", "all channels", 13)]
+    sec_word = ("worse" if v["crps_diff_vs_price_only"] > 0 else "better") if v["p_value_holm"] < 0.05 else \
+        "not significantly different"
     out.append(_rts_entry(r, "MPF-E7b: analyst targets and anchors improve the model's own 13-week forecasts", "forecast_evaluation",
-                          {"t_stat": v["dm_t"], "p_value": v["p_value"]}, oos=True,
-                          verdict=(f"depends on the fitted persistence: worse under the fit on first prints (t {v['dm_t']:+.1f}), "
-                                   f"better under the fit on Compustat's history (t {cf['dm_t']:+.1f})"),
+                          {"t_stat": v["dm_t"], "p_value": v["p_value_holm"]}, oos=True,
+                          verdict=(f"depends on the fitted persistence: {sec_word} under the fit on first prints (t "
+                                   f"{v['dm_t']:+.1f}, Holm-adjusted {fmt_p(v['p_value_holm'])}), better under the fit on "
+                                   f"Compustat's history (t {cf['dm_t']:+.1f})"),
                           hypothesis="CRPS of all channels vs price only, same model and parameters (DM test)",
-                          period=per7, dataset=ds7, note="table parameter_sensitivity: data source x parameter fit"))
+                          period=per7, dataset=ds7,
+                          note="p_value Holm-adjusted over every variant and horizon; table parameter_sensitivity: data "
+                               "source x parameter fit"))
     g = ic.loc[("gap (Kalman, all channels)", 13)]
     out.append(_rts_entry(r, "MPF-E7c: the value gap ranks 13-week returns", "forecast_evaluation",
                           {"ic": g["mean_ic"], "t_stat": g["nw_t"], "n_obs": g["n_weeks"]}, oos=True,

@@ -32,7 +32,7 @@ The terminal below runs the same engine in your browser (a JavaScript port that 
 
 <div id="mpf-app" class="mpf mpf-embed" data-hash="off"><p class="mpf-loading">Loading the terminal...</p></div>
 
-<script type="module" src="/apps/market-particle-filter/js/app.js?v=20261203b"></script>
+<script type="module" src="/apps/market-particle-filter/js/app.js?v=20261210a"></script>
 
 ## What I found
 

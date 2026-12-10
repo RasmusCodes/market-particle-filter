@@ -25,7 +25,7 @@ import pandas as pd
 from scipy import optimize, stats
 
 from marketpf.core.bootstrap import BootstrapFilter
-from marketpf.core.diagnostics import diebold_mariano, pit_test
+from marketpf.core.diagnostics import diebold_mariano, holm_adjust, pit_test
 from marketpf.core.kalman import kalman_filter
 from marketpf.data import store
 from marketpf.experiments.common import Context, Experiment
@@ -95,6 +95,21 @@ def qlike(r2, s2):
     return r2 / s2 - np.log(r2 / s2) - 1.0
 
 
+def holm_sentence(t: pd.DataFrame) -> str:
+    """Do the comparisons with GARCH that are significant at 5% stay significant after the Holm correction?"""
+    pairs = [(m, loss) for m in t.index if m != "GARCH(1,1)" for loss in ("logscore", "qlike")]
+    raw = [(m, l) for m, l in pairs if t.loc[m, f"dm_{l}_vs_garch_p"] < 0.05]
+    lost = [(m, l) for m, l in raw if not t.loc[m, f"dm_{l}_vs_garch_p_holm"] < 0.05]
+    if not raw:
+        return ""
+    if not lost:
+        return (f" All {len(raw)} of the {len(pairs)} comparisons with GARCH that are significant at 5% stay significant "
+                f"after a Holm correction for the {len(pairs)} tests.")
+    names = ", ".join(f"{m} ({'log score' if l == 'logscore' else 'QLIKE'})" for m, l in lost)
+    return (f" After a Holm correction for the {len(pairs)} comparisons with GARCH, {names} "
+            f"{'is' if len(lost) == 1 else 'are'} no longer significant at 5%.")
+
+
 def run(ctx: Context) -> dict:
     d = load_returns()
     ctx.use_data("market_return", store.obs_path("market_return"), "Ken French data library (daily Mkt-RF + RF)",
@@ -155,7 +170,12 @@ def run(ctx: Context) -> dict:
                     "mean_qlike": float(np.mean(ql[ok])), "coverage90": cov, "pit_ks": pt.get("ks_stat"),
                     "dm_logscore_vs_garch_t": dm_ls.get("dm_stat"), "dm_logscore_vs_garch_p": dm_ls.get("p_value"),
                     "dm_qlike_vs_garch_t": dm_ql.get("dm_stat"), "dm_qlike_vs_garch_p": dm_ql.get("p_value")})
-    T = ctx.table("oos_scores", pd.DataFrame(tab))
+    T = pd.DataFrame(tab)
+    # every model is compared with GARCH on two losses: Holm-adjust the p-values over all those comparisons together
+    pcols = ["dm_logscore_vs_garch_p", "dm_qlike_vs_garch_p"]
+    flat = T[pcols].to_numpy(dtype=float).ravel()
+    T[[c + "_holm" for c in pcols]] = holm_adjust(flat).reshape(len(T), 2)
+    T = ctx.table("oos_scores", T)
     # regime split: test days in the top quintile of GARCH variance vs the rest
     hi = test & (base["var"] >= np.nanquantile(base["var"][test], 0.8))
     reg = []
@@ -207,7 +227,7 @@ def run(ctx: Context) -> dict:
             f"forecast is {'better' if best_ql == 'GARCH(1,1)' else 'not better'}; the weakest latent-state filter is "
             f"{worst_latent}. Estimated Student-t nu = {nu_hat:.1f}; the heavy-tailed SV "
             f"{'does not improve on' if t.loc['SV-t PF', 'mean_logscore'] <= t.loc['SV-Gaussian PF', 'mean_logscore'] else 'improves on'} "
-            f"the Gaussian SV out of sample.")
+            f"the Gaussian SV out of sample." + holm_sentence(t))
     return {"text": text, "metrics": {"logscore_sv": float(t.loc["SV-Gaussian PF", "mean_logscore"]),
                                       "logscore_svt": float(t.loc["SV-t PF", "mean_logscore"]),
                                       "logscore_garch": float(g_ls), "qlike_garch": float(g_ql),
