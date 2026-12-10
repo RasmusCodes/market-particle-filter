@@ -519,8 +519,8 @@ def run(ctx: Context) -> dict:
     pf13 = vsi.loc[("all channels (PF, heavy tails)", 13)]
     pf_better, pf_worse = sig(pf13["crps_diff_vs_price_only"], pf13["p_value_holm"])
     verb = ("improves" if better13 else "worsens" if worse13 else "does not significantly change")
-    if not better13 and not worse13 and a13["p_value"] < 0.05:
-        verb += f" (nominally {'better' if a13['crps_diff_vs_price_only'] < 0 else 'worse'}, but not after the correction)"
+    nominal = (f"nominally {'better' if a13['crps_diff_vs_price_only'] < 0 else 'worse'}, "
+               if not better13 and not worse13 and a13["p_value"] < 0.05 else "")
     s_white = ("" if not better13 else
                f"As in the simulations of E5, that gain depends on modelling the anchors' persistent error: treated as "
                f"white noise the same channels no longer improve on price alone (p {wv['p_value']:.2f}). " if not white_better
@@ -546,8 +546,8 @@ def run(ctx: Context) -> dict:
     text = (f"Fitted on 2008-2015, the model says mispricing has a half-life of {fitted.half_life_weeks():.0f} weeks. "
             f"Out of sample (2019-2026, {len(comps)} companies) adding channels {verb} the model's own 13-week price "
             f"forecasts: CRPS {g_('price only', 13, 'crps'):.4f} with price only, {g_('all channels', 13, 'crps'):.4f} "
-            f"with targets and anchors (DM t {a13['dm_t']:.2f}, p {a13['p_value']:.3f}, Holm-adjusted over the {n_vs} "
-            f"variant-horizon comparisons {a13['p_value_holm']:.3f}; 52 weeks: "
+            f"with targets and anchors ({nominal}DM t {a13['dm_t']:.2f}, p {a13['p_value']:.3f}, Holm-adjusted over the "
+            f"{n_vs} variant-horizon comparisons {a13['p_value_holm']:.3f}; 52 weeks: "
             f"{g_('price only', 52, 'crps'):.4f} vs {g_('all channels', 52, 'crps'):.4f}, p "
             f"{vsi.loc[('all channels', 52), 'p_value']:.3f}). " + s_white + s_pf + s_rw
             + f"90% intervals cover {g_('all channels', 13, 'coverage90'):.0%} at 13 weeks and "

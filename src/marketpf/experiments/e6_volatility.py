@@ -102,9 +102,12 @@ def holm_sentence(t: pd.DataFrame) -> str:
     lost = [(m, l) for m, l in raw if not t.loc[m, f"dm_{l}_vs_garch_p_holm"] < 0.05]
     if not raw:
         return ""
+    if not lost and len(raw) == len(pairs):
+        return (f" All {len(pairs)} comparisons with GARCH are significant at 5% and stay significant after a Holm "
+                f"correction for the {len(pairs)} tests.")
     if not lost:
-        return (f" All {len(raw)} of the {len(pairs)} comparisons with GARCH that are significant at 5% stay significant "
-                f"after a Holm correction for the {len(pairs)} tests.")
+        return (f" The {len(raw)} comparisons with GARCH that are significant at 5% stay significant after a Holm "
+                f"correction for all {len(pairs)} tests.")
     names = ", ".join(f"{m} ({'log score' if l == 'logscore' else 'QLIKE'})" for m, l in lost)
     return (f" After a Holm correction for the {len(pairs)} comparisons with GARCH, {names} "
             f"{'is' if len(lost) == 1 else 'are'} no longer significant at 5%.")
