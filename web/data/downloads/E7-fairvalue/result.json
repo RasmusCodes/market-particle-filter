@@ -1,7 +1,7 @@
 {
  "schema": "marketpf.experiment-result/1",
  "experiment_id": "E7-fairvalue",
- "run_id": "E7-fairvalue-20261209T122502-1566fd",
+ "run_id": "E7-fairvalue-20261210T230003-5bc37c",
  "title": "Probabilistic fair value on 53 large caps",
  "question": "On real data, do analyst targets and fundamental anchors improve the fair-value posterior's forecasts of future prices, and does the estimated value gap predict returns out of sample?",
  "method": "weekly point-in-time panel 2003-2026 (Compustat prices, I/B/E/S targets, first-reported SEC XBRL fundamentals); pooled Gaussian MLE on 2008-2015; Kalman and heavy-tailed particle filters; test 2019-2026: CRPS/log score/coverage vs random walk with DM tests, rank ICs and quintile spreads after costs",
@@ -21,7 +21,7 @@
   "python": "3.12.10",
   "numpy": "2.5.5",
   "pandas": "3.1.1",
-  "commit": "abde8404b5e83ae4f3e0bbc7192c71073694c791",
+  "commit": "77065d1296c7f22a63a68ae0c8de8d6f235fc879",
   "dirty": false
  },
  "config": {
@@ -225,9 +225,9 @@
   }
  },
  "config_hash": "017db8f89711da23",
- "started_at": "2026-12-09T12:25:02Z",
- "finished_at": "2026-12-09T12:36:47Z",
- "runtime_seconds": 704.63,
+ "started_at": "2026-12-10T23:00:03Z",
+ "finished_at": "2026-12-10T23:19:30Z",
+ "runtime_seconds": 1166.76,
  "data_provenance": [
   {
    "dataset": "prices",
@@ -263,7 +263,7 @@
   }
  ],
  "answer": {
-  "text": "Fitted on 2008-2015, the model says mispricing has a half-life of 9 weeks. Out of sample (2019-2026, 53 companies) adding channels worsens the model's own 13-week price forecasts: CRPS 0.0859 with price only, 0.0874 with targets and anchors (DM t 2.19, p 0.029; 52 weeks: 0.1769 vs 0.1770, p 0.900). The heavy-tailed particle-filter version, run with the Gaussian fit's scales, forecasts worse than price alone (DM t +11.5): scales estimated for Gaussian errors do not carry over to Student-t errors. No variant beats a random walk (0.0806 at 13 weeks; all channels worse, DM p 0.000): the mean reversion toward fair value that the 2008-2015 fit implies did not happen. 90% intervals cover 87% at 13 weeks and 76% at 52 (random walk 89%). The value gap does not rank future returns (13-week rank IC +0.020, Newey-West t 0.66); its quintile spread earned -4.7% a year after costs. The earlier published run (Compustat's stored values, one 900-iteration Nelder-Mead pass, half-life 45 weeks) found that the channels improve the 13-week forecasts (DM t -9.3). Run to convergence on the same data (half-life 32 weeks, log-likelihood +74), the channels still improve the forecasts (DM t -9.6). Holding the converged parameters fixed, first prints and stored values give the same answer (DM t +2.2 vs +2.2 with the SEC fit, -9.0 vs -9.6 with the Compustat fit); what differs is the estimate: XBRL filing began in 2009-2011, so the 2008-2015 window holds 1,357 first-print anchor observations against 3,060, and the fits settle on half-lives of 9 and 32 weeks. Under every combination of data and parameters, every variant's 13-week CRPS is above the random walk's.",
+  "text": "Fitted on 2008-2015, the model says mispricing has a half-life of 9 weeks. Out of sample (2019-2026, 53 companies) adding channels does not significantly change the model's own 13-week price forecasts: CRPS 0.0859 with price only, 0.0874 with targets and anchors (nominally worse, DM t 2.19, p 0.029, Holm-adjusted over the 24 variant-horizon comparisons 0.192; 52 weeks: 0.1769 vs 0.1770, p 0.900). The heavy-tailed particle-filter version, run with the Gaussian fit's scales, forecasts worse than price alone (DM t +11.5): scales estimated for Gaussian errors do not carry over to Student-t errors. No variant beats a random walk (0.0806 at 13 weeks; all channels worse, DM p 0.000): the mean reversion toward fair value that the 2008-2015 fit implies did not happen. 90% intervals cover 87% at 13 weeks and 76% at 52 (random walk 89%). The value gap does not rank future returns (13-week rank IC +0.020, Newey-West t 0.66); its quintile spread earned -4.7% a year after costs. The earlier published run (Compustat's stored values, one 900-iteration Nelder-Mead pass, half-life 45 weeks) found that the channels improve the 13-week forecasts (DM t -9.3). Run to convergence on the same data (half-life 32 weeks, log-likelihood +74), the channels still improve the forecasts (DM t -9.6). Holding the converged parameters fixed, first prints and stored values give the same answer (DM t +2.2 vs +2.2 with the SEC fit, -9.0 vs -9.6 with the Compustat fit); what differs is the estimate: XBRL filing began in 2009-2011, so the 2008-2015 window holds 1,357 first-print anchor observations against 3,060, and the fits settle on half-lives of 9 and 32 weeks. Under every combination of data and parameters, every variant's 13-week CRPS is above the random walk's.",
   "metrics": {
    "crps13_all": 0.0873807113,
    "crps13_rw": 0.0805649592,
@@ -286,7 +286,8 @@
     "crps_diff_vs_rw": 0.0024189554,
     "dm_t": 5.615051069,
     "p_value": 3.64e-08,
-    "n_dates": 409.0
+    "n_dates": 409.0,
+    "p_value_holm": 5.094e-07
    },
    {
     "variant": "all channels",
@@ -299,7 +300,8 @@
     "crps_diff_vs_rw": 0.0068265865,
     "dm_t": 4.4484147356,
     "p_value": 1.12337e-05,
-    "n_dates": 400.0
+    "n_dates": 400.0,
+    "p_value_holm": 0.0001011036
    },
    {
     "variant": "all channels",
@@ -312,7 +314,8 @@
     "crps_diff_vs_rw": 0.0109711957,
     "dm_t": 3.8150079007,
     "p_value": 0.0001585231,
-    "n_dates": 387.0
+    "n_dates": 387.0,
+    "p_value_holm": 0.0011096618
    },
    {
     "variant": "all channels",
@@ -325,7 +328,8 @@
     "crps_diff_vs_rw": 0.0117374918,
     "dm_t": 2.3789483197,
     "p_value": 0.0178828626,
-    "n_dates": 361.0
+    "n_dates": 361.0,
+    "p_value_holm": 0.0258321778
    },
    {
     "variant": "all channels (PF, heavy tails)",
@@ -338,7 +342,8 @@
     "crps_diff_vs_rw": 0.0082875137,
     "dm_t": 11.7148028755,
     "p_value": 0.0,
-    "n_dates": 409.0
+    "n_dates": 409.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "all channels (PF, heavy tails)",
@@ -351,7 +356,8 @@
     "crps_diff_vs_rw": 0.0264595353,
     "dm_t": 10.5451465568,
     "p_value": 0.0,
-    "n_dates": 400.0
+    "n_dates": 400.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "all channels (PF, heavy tails)",
@@ -364,7 +370,8 @@
     "crps_diff_vs_rw": 0.0395750241,
     "dm_t": 8.7920888764,
     "p_value": 0.0,
-    "n_dates": 387.0
+    "n_dates": 387.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "all channels (PF, heavy tails)",
@@ -377,7 +384,8 @@
     "crps_diff_vs_rw": 0.039283286,
     "dm_t": 5.0933450685,
     "p_value": 5.687e-07,
-    "n_dates": 361.0
+    "n_dates": 361.0,
+    "p_value_holm": 6.8246e-06
    },
    {
     "variant": "all channels, anchor errors assumed white",
@@ -390,7 +398,8 @@
     "crps_diff_vs_rw": 0.0191554962,
     "dm_t": 20.931445613,
     "p_value": 0.0,
-    "n_dates": 409.0
+    "n_dates": 409.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "all channels, anchor errors assumed white",
@@ -403,7 +412,8 @@
     "crps_diff_vs_rw": 0.0586944101,
     "dm_t": 22.3430294187,
     "p_value": 0.0,
-    "n_dates": 400.0
+    "n_dates": 400.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "all channels, anchor errors assumed white",
@@ -416,7 +426,8 @@
     "crps_diff_vs_rw": 0.081980947,
     "dm_t": 18.3884110761,
     "p_value": 0.0,
-    "n_dates": 387.0
+    "n_dates": 387.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "all channels, anchor errors assumed white",
@@ -429,7 +440,8 @@
     "crps_diff_vs_rw": 0.0806018643,
     "dm_t": 12.1598277744,
     "p_value": 0.0,
-    "n_dates": 361.0
+    "n_dates": 361.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "price + anchors",
@@ -442,7 +454,8 @@
     "crps_diff_vs_rw": 0.0036605758,
     "dm_t": 7.4748059072,
     "p_value": 0.0,
-    "n_dates": 409.0
+    "n_dates": 409.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "price + anchors",
@@ -455,7 +468,8 @@
     "crps_diff_vs_rw": 0.0111591471,
     "dm_t": 6.8222130212,
     "p_value": 0.0,
-    "n_dates": 400.0
+    "n_dates": 400.0,
+    "p_value_holm": 5e-10
    },
    {
     "variant": "price + anchors",
@@ -468,7 +482,8 @@
     "crps_diff_vs_rw": 0.0171467144,
     "dm_t": 5.3932468612,
     "p_value": 1.209e-07,
-    "n_dates": 387.0
+    "n_dates": 387.0,
+    "p_value_holm": 1.5712e-06
    },
    {
     "variant": "price + anchors",
@@ -481,7 +496,8 @@
     "crps_diff_vs_rw": 0.0174675182,
     "dm_t": 2.6967242979,
     "p_value": 0.0073316433,
-    "n_dates": 361.0
+    "n_dates": 361.0,
+    "p_value_holm": 0.0258321778
    },
    {
     "variant": "price + targets",
@@ -494,7 +510,8 @@
     "crps_diff_vs_rw": 0.0016461409,
     "dm_t": 4.5580014813,
     "p_value": 6.8345e-06,
-    "n_dates": 409.0
+    "n_dates": 409.0,
+    "p_value_holm": 6.83447e-05
    },
    {
     "variant": "price + targets",
@@ -507,7 +524,8 @@
     "crps_diff_vs_rw": 0.0040048225,
     "dm_t": 3.0192302982,
     "p_value": 0.0026969714,
-    "n_dates": 400.0
+    "n_dates": 400.0,
+    "p_value_holm": 0.013866991
    },
    {
     "variant": "price + targets",
@@ -520,7 +538,8 @@
     "crps_diff_vs_rw": 0.0072054343,
     "dm_t": 3.0674480794,
     "p_value": 0.0023111652,
-    "n_dates": 387.0
+    "n_dates": 387.0,
+    "p_value_holm": 0.013866991
    },
    {
     "variant": "price + targets",
@@ -533,7 +552,8 @@
     "crps_diff_vs_rw": 0.0091750492,
     "dm_t": 2.7395788842,
     "p_value": 0.0064580445,
-    "n_dates": 361.0
+    "n_dates": 361.0,
+    "p_value_holm": 0.0258321778
    },
    {
     "variant": "price only",
@@ -546,7 +566,8 @@
     "crps_diff_vs_rw": 0.0020050509,
     "dm_t": 5.8088156477,
     "p_value": 1.27e-08,
-    "n_dates": 409.0
+    "n_dates": 409.0,
+    "p_value_holm": 1.902e-07
    },
    {
     "variant": "price only",
@@ -559,7 +580,8 @@
     "crps_diff_vs_rw": 0.0053299237,
     "dm_t": 4.6979430396,
     "p_value": 3.6221e-06,
-    "n_dates": 400.0
+    "n_dates": 400.0,
+    "p_value_holm": 3.98436e-05
    },
    {
     "variant": "price only",
@@ -572,7 +594,8 @@
     "crps_diff_vs_rw": 0.0090604121,
     "dm_t": 4.2585099199,
     "p_value": 2.58771e-05,
-    "n_dates": 387.0
+    "n_dates": 387.0,
+    "p_value_holm": 0.0002070166
    },
    {
     "variant": "price only",
@@ -585,7 +608,8 @@
     "crps_diff_vs_rw": 0.0115236821,
     "dm_t": 2.7270986948,
     "p_value": 0.0067022099,
-    "n_dates": 361.0
+    "n_dates": 361.0,
+    "p_value_holm": 0.0258321778
    },
    {
     "variant": "random walk",
@@ -598,7 +622,8 @@
     "crps_diff_vs_rw": null,
     "dm_t": null,
     "p_value": null,
-    "n_dates": null
+    "n_dates": null,
+    "p_value_holm": null
    },
    {
     "variant": "random walk",
@@ -611,7 +636,8 @@
     "crps_diff_vs_rw": null,
     "dm_t": null,
     "p_value": null,
-    "n_dates": null
+    "n_dates": null,
+    "p_value_holm": null
    },
    {
     "variant": "random walk",
@@ -624,7 +650,8 @@
     "crps_diff_vs_rw": null,
     "dm_t": null,
     "p_value": null,
-    "n_dates": null
+    "n_dates": null,
+    "p_value_holm": null
    },
    {
     "variant": "random walk",
@@ -637,7 +664,8 @@
     "crps_diff_vs_rw": null,
     "dm_t": null,
     "p_value": null,
-    "n_dates": null
+    "n_dates": null,
+    "p_value_holm": null
    }
   ],
   "variants_vs_price_only": [
@@ -646,168 +674,192 @@
     "h": 4,
     "crps_diff_vs_price_only": -0.00035891,
     "dm_t": -2.4159571928,
-    "p_value": 0.0161322416
+    "p_value": 0.0161322416,
+    "p_value_holm": 0.1290579331
    },
    {
     "variant": "price + anchors",
     "h": 4,
     "crps_diff_vs_price_only": 0.0016555249,
     "dm_t": 8.1771838888,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "all channels",
     "h": 4,
     "crps_diff_vs_price_only": 0.0004139045,
     "dm_t": 2.737673401,
-    "p_value": 0.0064582959
+    "p_value": 0.0064582959,
+    "p_value_holm": 0.0645829594
    },
    {
     "variant": "all channels, anchor errors assumed white",
     "h": 4,
     "crps_diff_vs_price_only": 0.0171504452,
     "dm_t": 23.8998175117,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "all channels (PF, heavy tails)",
     "h": 4,
     "crps_diff_vs_price_only": 0.0062824628,
     "dm_t": 13.966706604,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "random walk",
     "h": 4,
     "crps_diff_vs_price_only": -0.0020050509,
     "dm_t": -5.8088156477,
-    "p_value": 1.27e-08
+    "p_value": 1.27e-08,
+    "p_value_holm": 1.902e-07
    },
    {
     "variant": "price + targets",
     "h": 13,
     "crps_diff_vs_price_only": -0.0013251013,
     "dm_t": -2.0613006673,
-    "p_value": 0.0399217346
+    "p_value": 0.0399217346,
+    "p_value_holm": 0.199608673
    },
    {
     "variant": "price + anchors",
     "h": 13,
     "crps_diff_vs_price_only": 0.0058292234,
     "dm_t": 7.8544344426,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "all channels",
     "h": 13,
     "crps_diff_vs_price_only": 0.0014966628,
     "dm_t": 2.1865394247,
-    "p_value": 0.0293563791
+    "p_value": 0.0293563791,
+    "p_value_holm": 0.1924421966
    },
    {
     "variant": "all channels, anchor errors assumed white",
     "h": 13,
     "crps_diff_vs_price_only": 0.0533644864,
     "dm_t": 24.1049903014,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "all channels (PF, heavy tails)",
     "h": 13,
     "crps_diff_vs_price_only": 0.0211296115,
     "dm_t": 11.5390517276,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "random walk",
     "h": 13,
     "crps_diff_vs_price_only": -0.0053299237,
     "dm_t": -4.6979430396,
-    "p_value": 3.6221e-06
+    "p_value": 3.6221e-06,
+    "p_value_holm": 4.34657e-05
    },
    {
     "variant": "price + targets",
     "h": 26,
     "crps_diff_vs_price_only": -0.0018549778,
     "dm_t": -1.572625452,
-    "p_value": 0.1166248466
+    "p_value": 0.1166248466,
+    "p_value_holm": 0.4664993865
    },
    {
     "variant": "price + anchors",
     "h": 26,
     "crps_diff_vs_price_only": 0.0080863023,
     "dm_t": 5.5487925188,
-    "p_value": 5.35e-08
+    "p_value": 5.35e-08,
+    "p_value_holm": 7.093e-07
    },
    {
     "variant": "all channels",
     "h": 26,
     "crps_diff_vs_price_only": 0.0019107836,
     "dm_t": 1.4729985627,
-    "p_value": 0.1415663666
+    "p_value": 0.1415663666,
+    "p_value_holm": 0.4664993865
    },
    {
     "variant": "all channels, anchor errors assumed white",
     "h": 26,
     "crps_diff_vs_price_only": 0.0729205349,
     "dm_t": 20.0153987506,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "all channels (PF, heavy tails)",
     "h": 26,
     "crps_diff_vs_price_only": 0.030514612,
     "dm_t": 9.4754236962,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "random walk",
     "h": 26,
     "crps_diff_vs_price_only": -0.0090604121,
     "dm_t": -4.2585099199,
-    "p_value": 2.58771e-05
+    "p_value": 2.58771e-05,
+    "p_value_holm": 0.0002846479
    },
    {
     "variant": "price + targets",
     "h": 52,
     "crps_diff_vs_price_only": -0.0023486329,
     "dm_t": -1.3704641213,
-    "p_value": 0.1713959959
+    "p_value": 0.1713959959,
+    "p_value_holm": 0.4664993865
    },
    {
     "variant": "price + anchors",
     "h": 52,
     "crps_diff_vs_price_only": 0.0059438361,
     "dm_t": 2.2134695705,
-    "p_value": 0.0274917424
+    "p_value": 0.0274917424,
+    "p_value_holm": 0.1924421966
    },
    {
     "variant": "all channels",
     "h": 52,
     "crps_diff_vs_price_only": 0.0002138097,
     "dm_t": 0.1257082171,
-    "p_value": 0.9000330695
+    "p_value": 0.9000330695,
+    "p_value_holm": 0.9000330695
    },
    {
     "variant": "all channels, anchor errors assumed white",
     "h": 52,
     "crps_diff_vs_price_only": 0.0690781822,
     "dm_t": 15.5296330411,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "variant": "all channels (PF, heavy tails)",
     "h": 52,
     "crps_diff_vs_price_only": 0.0277596039,
     "dm_t": 5.5672675603,
-    "p_value": 5.07e-08
+    "p_value": 5.07e-08,
+    "p_value_holm": 7.093e-07
    },
    {
     "variant": "random walk",
     "h": 52,
     "crps_diff_vs_price_only": -0.0115236821,
     "dm_t": -2.7270986948,
-    "p_value": 0.0067022099
+    "p_value": 0.0067022099,
+    "p_value_holm": 0.0645829594
    }
   ],
   "ic": [
