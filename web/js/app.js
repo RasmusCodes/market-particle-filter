@@ -463,7 +463,9 @@ const RESEARCH_VIEWS = {
         [{ label: "metric", key: "metric" }, { label: "SEC first reported", key: "sec_first_reported", fmt: (v) => v.toFixed(4) }, { label: "Compustat", key: "compustat_reference", fmt: (v) => v.toFixed(4) }]) : "")
       + (s.parameter_sensitivity ? `<h4>The data or the estimate? Each variant vs price only, for both fundamentals sources and three parameter fits (13 weeks)</h4>` + table(s.parameter_sensitivity.filter((r) => r.h === 13),
         [{ label: "fundamentals", key: "fundamentals" }, { label: "parameters", key: "parameters" }, { label: "variant", key: "variant" }, { label: "CRPS (13 weeks)", key: "crps", fmt: (v) => v.toFixed(4) },
-          { label: "− price only", key: "crps_diff_vs_price_only", fmt: (v) => v.toFixed(4) }, { label: "DM t", key: "dm_t", fmt: (v) => v.toFixed(2) }, { label: "p", key: "p_value", fmt: (v) => v.toFixed(3) }]) : "");
+          { label: "− price only", key: "crps_diff_vs_price_only", fmt: (v) => v.toFixed(4) }, { label: "DM t", key: "dm_t", fmt: (v) => v.toFixed(2) }, { label: "p", key: "p_value", fmt: (v) => v.toFixed(3) },
+          { label: "Holm p", key: "p_value_holm", fmt: (v) => v.toFixed(3) }])
+        + `<p class="mpf-small mpf-muted">Holm p here: within each combination of fundamentals and parameters (3 variants × 2 horizons against its own price-only forecasts).</p>` : "");
     host.append(tb);
   },
   "E9-credit": (host, D, P) => {

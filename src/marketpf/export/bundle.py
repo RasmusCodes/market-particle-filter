@@ -43,7 +43,8 @@ DESCRIPTIONS = {
     "nowcasts_compustat": "every nowcast with its realized value (Compustat stored revenue, comparison)",
     "calibration_regressions_compustat": "channel calibration regressions (Compustat stored revenue, comparison)",
     "fundamentals_source_comparison": "first-reported SEC values vs Compustat stored values: the same scores side by side",
-    "parameter_sensitivity": "each variant vs price only for both fundamentals sources and both parameter fits",
+    "parameter_sensitivity": "each variant vs price only for both fundamentals sources and three parameter fits "
+                             "(Holm-adjusted within each combination)",
     "value_gap_ic": "rank information coefficients", "value_gap_spread": "quintile spread returns",
     "parameters": "estimated parameters", "calibration_regressions": "channel calibration regressions",
 }
@@ -287,17 +288,19 @@ def rts_experiments() -> list[dict]:
                           note="n_obs = forecast dates; p_value Holm-adjusted over every variant and horizon"))
     v = vs.loc[("all channels", 13)]
     cf = ps.loc[("SEC first reported", "fit on Compustat data", "all channels", 13)]
-    sec_word = ("worse" if v["crps_diff_vs_price_only"] > 0 else "better") if v["p_value_holm"] < 0.05 else \
-        "not significantly different"
+    word = lambda d, p: ("worse" if d > 0 else "better") if p < 0.05 else "not significantly different"
+    sec_word = word(v["crps_diff_vs_price_only"], v["p_value_holm"])
+    cf_word = word(cf["crps_diff_vs_price_only"], cf["p_value_holm"])
     out.append(_rts_entry(r, "MPF-E7b: analyst targets and anchors improve the model's own 13-week forecasts", "forecast_evaluation",
                           {"t_stat": v["dm_t"], "p_value": v["p_value_holm"]}, oos=True,
-                          verdict=(f"depends on the fitted persistence: {sec_word} under the fit on first prints (t "
-                                   f"{v['dm_t']:+.1f}, Holm-adjusted {fmt_p(v['p_value_holm'])}), better under the fit on "
-                                   f"Compustat's history (t {cf['dm_t']:+.1f})"),
+                          verdict=("depends on the fitted persistence: " if sec_word != cf_word else "")
+                                  + (f"{sec_word} under the fit on first prints (t {v['dm_t']:+.1f}, Holm-adjusted "
+                                     f"{fmt_p(v['p_value_holm'])}), {cf_word} under the fit on Compustat's history (t "
+                                     f"{cf['dm_t']:+.1f}, Holm-adjusted {fmt_p(cf['p_value_holm'])})"),
                           hypothesis="CRPS of all channels vs price only, same model and parameters (DM test)",
                           period=per7, dataset=ds7,
                           note="p_value Holm-adjusted over every variant and horizon; table parameter_sensitivity: data "
-                               "source x parameter fit"))
+                               "source x parameter fit, Holm-adjusted within each combination"))
     g = ic.loc[("gap (Kalman, all channels)", 13)]
     out.append(_rts_entry(r, "MPF-E7c: the value gap ranks 13-week returns", "forecast_evaluation",
                           {"ic": g["mean_ic"], "t_stat": g["nw_t"], "n_obs": g["n_weeks"]}, oos=True,

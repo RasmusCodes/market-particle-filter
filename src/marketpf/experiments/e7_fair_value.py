@@ -134,9 +134,10 @@ def estimate(series, base: fv.FairValueParams, fund_source: str, quick: bool) ->
 def compare_text(psens: pd.DataFrame, tr: dict, rw13: float) -> str:
     """The data-versus-estimate paragraph of the answer, every clause decided by the parameter_sensitivity table."""
     si = psens.set_index(["fundamentals", "parameters", "variant", "h"])
-    cell = lambda dn, pn: si.loc[(dn, pn, "all channels", 13)]
-    sgn = lambda r: int(r["crps_diff_vs_price_only"] < 0 and r["p_value"] < 0.05) - \
-        int(r["crps_diff_vs_price_only"] > 0 and r["p_value"] < 0.05)
+    cell = lambda dn, pn, v="all channels": si.loc[(dn, pn, v, 13)]
+    # "improve" / "worsen" need the Holm-adjusted p-value (within the data x parameter combination) below 5%
+    sgn = lambda r: int(r["crps_diff_vs_price_only"] < 0 and r["p_value_holm"] < 0.05) - \
+        int(r["crps_diff_vs_price_only"] > 0 and r["p_value_holm"] < 0.05)
     verb = lambda r: {1: "improve", -1: "worsen", 0: "do not significantly change"}[sgn(r)]
     S, C = "SEC first reported", "Compustat stored"
     SF, CF, P1 = "fit on SEC data", "fit on Compustat data", "single-pass Compustat fit (published 2026-12-01)"
@@ -167,6 +168,13 @@ def compare_text(psens: pd.DataFrame, tr: dict, rw13: float) -> str:
     else:
         out += ("Holding the parameters fixed does not remove the difference between first prints and stored "
                 "values, so it comes at least partly from the fundamentals' values (table parameter_sensitivity). ")
+    # one channel at a time, each fit on its own data
+    t_f, a_f = cell(S, SF, "price + targets"), cell(S, SF, "price + anchors")
+    t_c, a_c = cell(C, CF, "price + targets"), cell(C, CF, "price + anchors")
+    out += (f"One channel at a time: with the SEC fit, targets {verb(t_f)} the 13-week forecasts (DM t "
+            f"{t_f['dm_t']:+.1f}) and anchors {verb(a_f)} them (t {a_f['dm_t']:+.1f}); with the Compustat fit, targets "
+            f"{verb(t_c)} them (t {t_c['dm_t']:+.1f}, against {cc['dm_t']:+.1f} for both channels) and anchors "
+            f"{verb(a_c)} them (t {a_c['dm_t']:+.1f}). ")
     none_beat_rw = bool((psens.loc[psens["h"] == 13, "crps"] > rw13).all())
     if none_beat_rw:
         out += ("Under every combination of data and parameters, every variant's 13-week CRPS is above the random "
@@ -384,7 +392,12 @@ def run(ctx: Context) -> dict:
                         srows.append({"fundamentals": dname, "parameters": pname, "variant": vname, "h": h,
                                       "crps": float(a.mean()), "crps_diff_vs_price_only": dm.get("mean_diff", 0.0),
                                       "dm_t": dm.get("dm_stat"), "p_value": dm.get("p_value")})
-        psens = ctx.table("parameter_sensitivity", pd.DataFrame(srows))
+        S6 = pd.DataFrame(srows)
+        # Holm within each data x parameter combination: its 3 variants x 2 horizons share one price-only baseline
+        S6["p_value_holm"] = np.nan
+        for _, ix in S6[S6["p_value"].notna()].groupby(["fundamentals", "parameters"]).groups.items():
+            S6.loc[ix, "p_value_holm"] = holm_adjust(S6.loc[ix, "p_value"].to_numpy(dtype=float))
+        psens = ctx.table("parameter_sensitivity", S6)
     ctx.config["training"] = train_info
 
     # ---------------------------------------------------------------- 4. cross-sectional value gap vs returns
@@ -544,7 +557,7 @@ def run(ctx: Context) -> dict:
              + f" (13-week rank IC {gap_ic:+.3f}, Newey-West t {gap_t:.2f}); its quintile spread earned "
              f"{sp.loc['gap (Kalman, all channels)', 'annualized_net']:+.1%} a year after costs.")
     text = (f"Fitted on 2008-2015, the model says mispricing has a half-life of {fitted.half_life_weeks():.0f} weeks. "
-            f"Out of sample (2019-2026, {len(comps)} companies) adding channels {verb} the model's own 13-week price "
+            f"Out of sample (2019-2026, {len(comps)} companies) adding both channels {verb} the model's own 13-week price "
             f"forecasts: CRPS {g_('price only', 13, 'crps'):.4f} with price only, {g_('all channels', 13, 'crps'):.4f} "
             f"with targets and anchors ({nominal}DM t {a13['dm_t']:.2f}, p {a13['p_value']:.3f}, Holm-adjusted over the "
             f"{n_vs} variant-horizon comparisons {a13['p_value_holm']:.3f}; 52 weeks: "

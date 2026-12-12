@@ -66,8 +66,11 @@ puts the half-life at 32 weeks and the SEC first prints (1,357 anchors, because 
 9 weeks, and each data set prefers its own estimate by more than 200 log-likelihood units. Under the slow estimate the
 extra channels clearly improve the model's 13-week forecasts (t = -9.6); under the fast one they do not (nominally
 worse, t = +2.2, but not significant once the 24 variant-horizon comparisons are Holm-adjusted), whichever data
-source supplies the anchors in the test window (E7, table `parameter_sensitivity`). The channel value is therefore a
-property of the fitted dynamics, not of the data's quality, and neither version beats a random walk.
+source supplies the anchors in the test window (E7, table `parameter_sensitivity`). One channel at a time, the anchors
+are what flips: they worsen the forecasts under the fast estimate (t = +7.9) and improve them under the slow one
+(t = -3.9), while the targets make no significant difference under the fast estimate and, under the slow one, do as
+well alone as both channels together (t = -9.7). The channel value is therefore a property of the fitted dynamics,
+not of the data's quality, and neither version beats a random walk.
 
 The *testable* implication of the model is its price forecast: $\mathbb{E}[p_{t+h}] = (1 - \phi^h)\,\mathbb{E}[v_t] + \phi^h p_t + g h$
 with variance $(1-\phi^h)^2 \mathrm{Var}(v_t) + h \sigma_v^2 + \sigma_m^2 (1 - \phi^{2h})/(1 - \phi^2)$. E7 scores it out of
