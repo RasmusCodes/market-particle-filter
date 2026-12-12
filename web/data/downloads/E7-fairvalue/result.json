@@ -1,7 +1,7 @@
 {
  "schema": "marketpf.experiment-result/1",
  "experiment_id": "E7-fairvalue",
- "run_id": "E7-fairvalue-20261210T230003-5bc37c",
+ "run_id": "E7-fairvalue-20261212T011735-2e4433",
  "title": "Probabilistic fair value on 53 large caps",
  "question": "On real data, do analyst targets and fundamental anchors improve the fair-value posterior's forecasts of future prices, and does the estimated value gap predict returns out of sample?",
  "method": "weekly point-in-time panel 2003-2026 (Compustat prices, I/B/E/S targets, first-reported SEC XBRL fundamentals); pooled Gaussian MLE on 2008-2015; Kalman and heavy-tailed particle filters; test 2019-2026: CRPS/log score/coverage vs random walk with DM tests, rank ICs and quintile spreads after costs",
@@ -21,7 +21,7 @@
   "python": "3.12.10",
   "numpy": "2.5.5",
   "pandas": "3.1.1",
-  "commit": "77065d1296c7f22a63a68ae0c8de8d6f235fc879",
+  "commit": "f714e3733acdac3281efa8e010bebc8f01805d28",
   "dirty": false
  },
  "config": {
@@ -225,9 +225,9 @@
   }
  },
  "config_hash": "017db8f89711da23",
- "started_at": "2026-12-10T23:00:03Z",
- "finished_at": "2026-12-10T23:19:30Z",
- "runtime_seconds": 1166.76,
+ "started_at": "2026-12-12T01:17:35Z",
+ "finished_at": "2026-12-12T01:41:44Z",
+ "runtime_seconds": 1449.0,
  "data_provenance": [
   {
    "dataset": "prices",
@@ -263,7 +263,7 @@
   }
  ],
  "answer": {
-  "text": "Fitted on 2008-2015, the model says mispricing has a half-life of 9 weeks. Out of sample (2019-2026, 53 companies) adding channels does not significantly change the model's own 13-week price forecasts: CRPS 0.0859 with price only, 0.0874 with targets and anchors (nominally worse, DM t 2.19, p 0.029, Holm-adjusted over the 24 variant-horizon comparisons 0.192; 52 weeks: 0.1769 vs 0.1770, p 0.900). The heavy-tailed particle-filter version, run with the Gaussian fit's scales, forecasts worse than price alone (DM t +11.5): scales estimated for Gaussian errors do not carry over to Student-t errors. No variant beats a random walk (0.0806 at 13 weeks; all channels worse, DM p 0.000): the mean reversion toward fair value that the 2008-2015 fit implies did not happen. 90% intervals cover 87% at 13 weeks and 76% at 52 (random walk 89%). The value gap does not rank future returns (13-week rank IC +0.020, Newey-West t 0.66); its quintile spread earned -4.7% a year after costs. The earlier published run (Compustat's stored values, one 900-iteration Nelder-Mead pass, half-life 45 weeks) found that the channels improve the 13-week forecasts (DM t -9.3). Run to convergence on the same data (half-life 32 weeks, log-likelihood +74), the channels still improve the forecasts (DM t -9.6). Holding the converged parameters fixed, first prints and stored values give the same answer (DM t +2.2 vs +2.2 with the SEC fit, -9.0 vs -9.6 with the Compustat fit); what differs is the estimate: XBRL filing began in 2009-2011, so the 2008-2015 window holds 1,357 first-print anchor observations against 3,060, and the fits settle on half-lives of 9 and 32 weeks. Under every combination of data and parameters, every variant's 13-week CRPS is above the random walk's.",
+  "text": "Fitted on 2008-2015, the model says mispricing has a half-life of 9 weeks. Out of sample (2019-2026, 53 companies) adding both channels does not significantly change the model's own 13-week price forecasts: CRPS 0.0859 with price only, 0.0874 with targets and anchors (nominally worse, DM t 2.19, p 0.029, Holm-adjusted over the 24 variant-horizon comparisons 0.192; 52 weeks: 0.1769 vs 0.1770, p 0.900). The heavy-tailed particle-filter version, run with the Gaussian fit's scales, forecasts worse than price alone (DM t +11.5): scales estimated for Gaussian errors do not carry over to Student-t errors. No variant beats a random walk (0.0806 at 13 weeks; all channels worse, DM p 0.000): the mean reversion toward fair value that the 2008-2015 fit implies did not happen. 90% intervals cover 87% at 13 weeks and 76% at 52 (random walk 89%). The value gap does not rank future returns (13-week rank IC +0.020, Newey-West t 0.66); its quintile spread earned -4.7% a year after costs. The earlier published run (Compustat's stored values, one 900-iteration Nelder-Mead pass, half-life 45 weeks) found that the channels improve the 13-week forecasts (DM t -9.3). Run to convergence on the same data (half-life 32 weeks, log-likelihood +74), the channels still improve the forecasts (DM t -9.6). Holding the converged parameters fixed, first prints and stored values give the same answer (DM t +2.2 vs +2.2 with the SEC fit, -9.0 vs -9.6 with the Compustat fit); what differs is the estimate: XBRL filing began in 2009-2011, so the 2008-2015 window holds 1,357 first-print anchor observations against 3,060, and the fits settle on half-lives of 9 and 32 weeks. One channel at a time: with the SEC fit, targets do not significantly change the 13-week forecasts (DM t -2.1) and anchors worsen them (t +7.9); with the Compustat fit, targets improve them (t -9.7, against -9.6 for both channels) and anchors improve them (t -3.9). Under every combination of data and parameters, every variant's 13-week CRPS is above the random walk's.",
   "metrics": {
    "crps13_all": 0.0873807113,
    "crps13_rw": 0.0805649592,
@@ -1137,7 +1137,8 @@
     "crps": 0.0845631479,
     "crps_diff_vs_price_only": -0.0013251013,
     "dm_t": -2.0613006673,
-    "p_value": 0.0399217346
+    "p_value": 0.0399217346,
+    "p_value_holm": 0.1374587119
    },
    {
     "fundamentals": "SEC first reported",
@@ -1147,7 +1148,8 @@
     "crps": 0.0917186554,
     "crps_diff_vs_price_only": 0.0058292234,
     "dm_t": 7.8544344426,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "SEC first reported",
@@ -1157,7 +1159,8 @@
     "crps": 0.0873807113,
     "crps_diff_vs_price_only": 0.0014966628,
     "dm_t": 2.1865394247,
-    "p_value": 0.0293563791
+    "p_value": 0.0293563791,
+    "p_value_holm": 0.1374587119
    },
    {
     "fundamentals": "SEC first reported",
@@ -1167,7 +1170,8 @@
     "crps": 0.1745020591,
     "crps_diff_vs_price_only": -0.0023486329,
     "dm_t": -1.3704641213,
-    "p_value": 0.1713959959
+    "p_value": 0.1713959959,
+    "p_value_holm": 0.3427919917
    },
    {
     "fundamentals": "SEC first reported",
@@ -1177,7 +1181,8 @@
     "crps": 0.1827679052,
     "crps_diff_vs_price_only": 0.0059438361,
     "dm_t": 2.2134695705,
-    "p_value": 0.0274917424
+    "p_value": 0.0274917424,
+    "p_value_holm": 0.1374587119
    },
    {
     "fundamentals": "SEC first reported",
@@ -1187,7 +1192,8 @@
     "crps": 0.1770442914,
     "crps_diff_vs_price_only": 0.0002138097,
     "dm_t": 0.1257082171,
-    "p_value": 0.9000330695
+    "p_value": 0.9000330695,
+    "p_value_holm": 0.9000330695
    },
    {
     "fundamentals": "SEC first reported",
@@ -1197,7 +1203,8 @@
     "crps": 0.0855098132,
     "crps_diff_vs_price_only": -0.004127219,
     "dm_t": -9.71215676,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "SEC first reported",
@@ -1207,7 +1214,8 @@
     "crps": 0.0888624501,
     "crps_diff_vs_price_only": -0.0007746071,
     "dm_t": -3.2070474009,
-    "p_value": 0.0014491817
+    "p_value": 0.0014491817,
+    "p_value_holm": 0.0028983633
    },
    {
     "fundamentals": "SEC first reported",
@@ -1217,7 +1225,8 @@
     "crps": 0.0856711975,
     "crps_diff_vs_price_only": -0.0039638868,
     "dm_t": -9.0176801464,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "SEC first reported",
@@ -1227,7 +1236,8 @@
     "crps": 0.1849193834,
     "crps_diff_vs_price_only": -0.0155433633,
     "dm_t": -7.9759445578,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "SEC first reported",
@@ -1237,7 +1247,8 @@
     "crps": 0.197369652,
     "crps_diff_vs_price_only": -0.0030717246,
     "dm_t": -1.69650136,
-    "p_value": 0.0906553949
+    "p_value": 0.0906553949,
+    "p_value_holm": 0.0906553949
    },
    {
     "fundamentals": "SEC first reported",
@@ -1247,7 +1258,8 @@
     "crps": 0.1853856951,
     "crps_diff_vs_price_only": -0.0150577191,
     "dm_t": -6.482373807,
-    "p_value": 3e-10
+    "p_value": 3e-10,
+    "p_value_holm": 9e-10
    },
    {
     "fundamentals": "SEC first reported",
@@ -1257,7 +1269,8 @@
     "crps": 0.0871501758,
     "crps_diff_vs_price_only": -0.0021409943,
     "dm_t": -8.4351295875,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "SEC first reported",
@@ -1267,7 +1280,8 @@
     "crps": 0.0877328479,
     "crps_diff_vs_price_only": -0.0015576967,
     "dm_t": -6.6874011194,
-    "p_value": 1e-10
+    "p_value": 1e-10,
+    "p_value_holm": 3e-10
    },
    {
     "fundamentals": "SEC first reported",
@@ -1277,7 +1291,8 @@
     "crps": 0.0864025068,
     "crps_diff_vs_price_only": -0.002887682,
     "dm_t": -8.8343043102,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "SEC first reported",
@@ -1287,7 +1302,8 @@
     "crps": 0.1936578315,
     "crps_diff_vs_price_only": -0.0090894152,
     "dm_t": -5.6532266725,
-    "p_value": 3.21e-08
+    "p_value": 3.21e-08,
+    "p_value_holm": 6.42e-08
    },
    {
     "fundamentals": "SEC first reported",
@@ -1297,7 +1313,8 @@
     "crps": 0.1961663886,
     "crps_diff_vs_price_only": -0.0065513785,
     "dm_t": -3.787083323,
-    "p_value": 0.0001785611
+    "p_value": 0.0001785611,
+    "p_value_holm": 0.0001785611
    },
    {
     "fundamentals": "SEC first reported",
@@ -1307,7 +1324,8 @@
     "crps": 0.1905401346,
     "crps_diff_vs_price_only": -0.012185936,
     "dm_t": -6.2639100279,
-    "p_value": 1.1e-09
+    "p_value": 1.1e-09,
+    "p_value_holm": 3.2e-09
    },
    {
     "fundamentals": "Compustat stored",
@@ -1317,7 +1335,8 @@
     "crps": 0.0845631479,
     "crps_diff_vs_price_only": -0.0013251013,
     "dm_t": -2.0613006673,
-    "p_value": 0.0399217346
+    "p_value": 0.0399217346,
+    "p_value_holm": 0.1596869384
    },
    {
     "fundamentals": "Compustat stored",
@@ -1327,7 +1346,8 @@
     "crps": 0.0915646652,
     "crps_diff_vs_price_only": 0.0056694968,
     "dm_t": 8.5312272738,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "Compustat stored",
@@ -1337,7 +1357,8 @@
     "crps": 0.0872644233,
     "crps_diff_vs_price_only": 0.0013771178,
     "dm_t": 2.1900761321,
-    "p_value": 0.0290969511
+    "p_value": 0.0290969511,
+    "p_value_holm": 0.1454847556
    },
    {
     "fundamentals": "Compustat stored",
@@ -1347,7 +1368,8 @@
     "crps": 0.1745020591,
     "crps_diff_vs_price_only": -0.0023486329,
     "dm_t": -1.3704641213,
-    "p_value": 0.1713959959
+    "p_value": 0.1713959959,
+    "p_value_holm": 0.3427919917
    },
    {
     "fundamentals": "Compustat stored",
@@ -1357,7 +1379,8 @@
     "crps": 0.1816519233,
     "crps_diff_vs_price_only": 0.0048233114,
     "dm_t": 1.9776576248,
-    "p_value": 0.0487296398
+    "p_value": 0.0487296398,
+    "p_value_holm": 0.1596869384
    },
    {
     "fundamentals": "Compustat stored",
@@ -1367,7 +1390,8 @@
     "crps": 0.1761803711,
     "crps_diff_vs_price_only": -0.0006520355,
     "dm_t": -0.4898343985,
-    "p_value": 0.6245494466
+    "p_value": 0.6245494466,
+    "p_value_holm": 0.6245494466
    },
    {
     "fundamentals": "Compustat stored",
@@ -1377,7 +1401,8 @@
     "crps": 0.0855098132,
     "crps_diff_vs_price_only": -0.004127219,
     "dm_t": -9.71215676,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "Compustat stored",
@@ -1387,7 +1412,8 @@
     "crps": 0.08876888,
     "crps_diff_vs_price_only": -0.0008699004,
     "dm_t": -3.9155108995,
-    "p_value": 0.0001060832
+    "p_value": 0.0001060832,
+    "p_value_holm": 0.0002121664
    },
    {
     "fundamentals": "Compustat stored",
@@ -1397,7 +1423,8 @@
     "crps": 0.0856102097,
     "crps_diff_vs_price_only": -0.0040260579,
     "dm_t": -9.5861379311,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "Compustat stored",
@@ -1407,7 +1434,8 @@
     "crps": 0.1849193834,
     "crps_diff_vs_price_only": -0.0155433633,
     "dm_t": -7.9759445578,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "Compustat stored",
@@ -1417,7 +1445,8 @@
     "crps": 0.1967386446,
     "crps_diff_vs_price_only": -0.0037073625,
     "dm_t": -2.4449531788,
-    "p_value": 0.0149657891
+    "p_value": 0.0149657891,
+    "p_value_holm": 0.0149657891
    },
    {
     "fundamentals": "Compustat stored",
@@ -1427,7 +1456,8 @@
     "crps": 0.1848683811,
     "crps_diff_vs_price_only": -0.0155779214,
     "dm_t": -8.5239534124,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "Compustat stored",
@@ -1437,7 +1467,8 @@
     "crps": 0.0871501758,
     "crps_diff_vs_price_only": -0.0021409943,
     "dm_t": -8.4351295875,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "Compustat stored",
@@ -1447,7 +1478,8 @@
     "crps": 0.0876485075,
     "crps_diff_vs_price_only": -0.0016427692,
     "dm_t": -7.474384949,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "Compustat stored",
@@ -1457,7 +1489,8 @@
     "crps": 0.0863329532,
     "crps_diff_vs_price_only": -0.0029577627,
     "dm_t": -9.3312431878,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    },
    {
     "fundamentals": "Compustat stored",
@@ -1467,7 +1500,8 @@
     "crps": 0.1936578315,
     "crps_diff_vs_price_only": -0.0090894152,
     "dm_t": -5.6532266725,
-    "p_value": 3.21e-08
+    "p_value": 3.21e-08,
+    "p_value_holm": 6.42e-08
    },
    {
     "fundamentals": "Compustat stored",
@@ -1477,7 +1511,8 @@
     "crps": 0.1955625129,
     "crps_diff_vs_price_only": -0.0071575406,
     "dm_t": -4.8254797151,
-    "p_value": 2.0667e-06
+    "p_value": 2.0667e-06,
+    "p_value_holm": 2.0667e-06
    },
    {
     "fundamentals": "Compustat stored",
@@ -1487,7 +1522,8 @@
     "crps": 0.1900111498,
     "crps_diff_vs_price_only": -0.0127162022,
     "dm_t": -8.088852458,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "p_value_holm": 0.0
    }
   ]
  },

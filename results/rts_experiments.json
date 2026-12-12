@@ -325,7 +325,7 @@
    "p_value": 0.00010110358,
    "n_obs": 400.0
   },
-  "logged": "2026-12-10T23:19:30Z",
+  "logged": "2026-12-12T01:41:44Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
@@ -334,7 +334,7 @@
   "verdict": "worse than a random walk (CRPS 0.0874 vs 0.0806, Holm-adjusted p < 0.001)",
   "dataset": "53 US large caps: Compustat prices, I/B/E/S targets, first-reported SEC fundamentals",
   "experiment_id": "E7-fairvalue",
-  "run_id": "E7-fairvalue-20261210T230003-5bc37c",
+  "run_id": "E7-fairvalue-20261212T011735-2e4433",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": "n_obs = forecast dates; p_value Holm-adjusted over every variant and horizon"
@@ -345,19 +345,19 @@
    "t_stat": 2.1865394,
    "p_value": 0.1924422
   },
-  "logged": "2026-12-10T23:19:30Z",
+  "logged": "2026-12-12T01:41:44Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
   "period": "parameters 2008-2015; test 2019-2026",
   "hypothesis": "CRPS of all channels vs price only, same model and parameters (DM test)",
-  "verdict": "depends on the fitted persistence: not significantly different under the fit on first prints (t +2.2, Holm-adjusted p = 0.192), better under the fit on Compustat's history (t -9.0)",
+  "verdict": "depends on the fitted persistence: not significantly different under the fit on first prints (t +2.2, Holm-adjusted p = 0.192), better under the fit on Compustat's history (t -9.0, Holm-adjusted p < 0.001)",
   "dataset": "53 US large caps: Compustat prices, I/B/E/S targets, first-reported SEC fundamentals",
   "experiment_id": "E7-fairvalue",
-  "run_id": "E7-fairvalue-20261210T230003-5bc37c",
+  "run_id": "E7-fairvalue-20261212T011735-2e4433",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
-  "note": "p_value Holm-adjusted over every variant and horizon; table parameter_sensitivity: data source x parameter fit"
+  "note": "p_value Holm-adjusted over every variant and horizon; table parameter_sensitivity: data source x parameter fit, Holm-adjusted within each combination"
  },
  {
   "name": "MPF-E7c: the value gap ranks 13-week returns",
@@ -366,7 +366,7 @@
    "t_stat": 0.66480313,
    "n_obs": 400.0
   },
-  "logged": "2026-12-10T23:19:30Z",
+  "logged": "2026-12-12T01:41:44Z",
   "oos": true,
   "costs": null,
   "result_kind": "forecast_evaluation",
@@ -375,7 +375,7 @@
   "verdict": "not supported (rank IC +0.020, Newey-West t 0.66)",
   "dataset": "53 US large caps: Compustat prices, I/B/E/S targets, first-reported SEC fundamentals",
   "experiment_id": "E7-fairvalue",
-  "run_id": "E7-fairvalue-20261210T230003-5bc37c",
+  "run_id": "E7-fairvalue-20261212T011735-2e4433",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": ""
@@ -387,7 +387,7 @@
    "t_stat": 0.048987523,
    "n_obs": 103.0
   },
-  "logged": "2026-12-10T23:19:30Z",
+  "logged": "2026-12-12T01:41:44Z",
   "oos": true,
   "costs": "stated",
   "result_kind": "historical_backtest",
@@ -396,7 +396,7 @@
   "verdict": "-4.7% a year after 40 bp per rebalance",
   "dataset": "53 US large caps: Compustat prices, I/B/E/S targets, first-reported SEC fundamentals",
   "experiment_id": "E7-fairvalue",
-  "run_id": "E7-fairvalue-20261210T230003-5bc37c",
+  "run_id": "E7-fairvalue-20261212T011735-2e4433",
   "data_class": "historical",
   "model_version": "mpf-1.0.0",
   "note": "ann_return is a fraction (net of costs); t_stat is for the gross spread"

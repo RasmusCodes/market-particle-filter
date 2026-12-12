@@ -1,6 +1,6 @@
 {
  "schema": "marketpf.index/1",
- "generated_at": "2026-12-11T03:38:56Z",
+ "generated_at": "2026-12-12T06:10:38Z",
  "model_version": "mpf-1.0.0",
  "experiments": [
   {
@@ -138,7 +138,7 @@
    "title": "Probabilistic fair value on 53 large caps",
    "data_class": "historical",
    "question": "On real data, do analyst targets and fundamental anchors improve the fair-value posterior's forecasts of future prices, and does the estimated value gap predict returns out of sample?",
-   "answer": "Fitted on 2008-2015, the model says mispricing has a half-life of 9 weeks. Out of sample (2019-2026, 53 companies) adding channels does not significantly change the model's own 13-week price forecasts: CRPS 0.0859 with price only, 0.0874 with targets and anchors (nominally worse, DM t 2.19, p 0.029, Holm-adjusted over the 24 variant-horizon comparisons 0.192; 52 weeks: 0.1769 vs 0.1770, p 0.900). The heavy-tailed particle-filter version, run with the Gaussian fit's scales, forecasts worse than price alone (DM t +11.5): scales estimated for Gaussian errors do not carry over to Student-t errors. No variant beats a random walk (0.0806 at 13 weeks; all channels worse, DM p 0.000): the mean reversion toward fair value that the 2008-2015 fit implies did not happen. 90% intervals cover 87% at 13 weeks and 76% at 52 (random walk 89%). The value gap does not rank future returns (13-week rank IC +0.020, Newey-West t 0.66); its quintile spread earned -4.7% a year after costs. The earlier published run (Compustat's stored values, one 900-iteration Nelder-Mead pass, half-life 45 weeks) found that the channels improve the 13-week forecasts (DM t -9.3). Run to convergence on the same data (half-life 32 weeks, log-likelihood +74), the channels still improve the forecasts (DM t -9.6). Holding the converged parameters fixed, first prints and stored values give the same answer (DM t +2.2 vs +2.2 with the SEC fit, -9.0 vs -9.6 with the Compustat fit); what differs is the estimate: XBRL filing began in 2009-2011, so the 2008-2015 window holds 1,357 first-print anchor observations against 3,060, and the fits settle on half-lives of 9 and 32 weeks. Under every combination of data and parameters, every variant's 13-week CRPS is above the random walk's.",
+   "answer": "Fitted on 2008-2015, the model says mispricing has a half-life of 9 weeks. Out of sample (2019-2026, 53 companies) adding both channels does not significantly change the model's own 13-week price forecasts: CRPS 0.0859 with price only, 0.0874 with targets and anchors (nominally worse, DM t 2.19, p 0.029, Holm-adjusted over the 24 variant-horizon comparisons 0.192; 52 weeks: 0.1769 vs 0.1770, p 0.900). The heavy-tailed particle-filter version, run with the Gaussian fit's scales, forecasts worse than price alone (DM t +11.5): scales estimated for Gaussian errors do not carry over to Student-t errors. No variant beats a random walk (0.0806 at 13 weeks; all channels worse, DM p 0.000): the mean reversion toward fair value that the 2008-2015 fit implies did not happen. 90% intervals cover 87% at 13 weeks and 76% at 52 (random walk 89%). The value gap does not rank future returns (13-week rank IC +0.020, Newey-West t 0.66); its quintile spread earned -4.7% a year after costs. The earlier published run (Compustat's stored values, one 900-iteration Nelder-Mead pass, half-life 45 weeks) found that the channels improve the 13-week forecasts (DM t -9.3). Run to convergence on the same data (half-life 32 weeks, log-likelihood +74), the channels still improve the forecasts (DM t -9.6). Holding the converged parameters fixed, first prints and stored values give the same answer (DM t +2.2 vs +2.2 with the SEC fit, -9.0 vs -9.6 with the Compustat fit); what differs is the estimate: XBRL filing began in 2009-2011, so the 2008-2015 window holds 1,357 first-print anchor observations against 3,060, and the fits settle on half-lives of 9 and 32 weeks. One channel at a time: with the SEC fit, targets do not significantly change the 13-week forecasts (DM t -2.1) and anchors worsen them (t +7.9); with the Compustat fit, targets improve them (t -9.7, against -9.6 for both channels) and anchors improve them (t -3.9). Under every combination of data and parameters, every variant's 13-week CRPS is above the random walk's.",
    "metrics": {
     "crps13_all": 0.0873807113,
     "crps13_rw": 0.0805649592,
@@ -147,12 +147,12 @@
     "ic13_gap_t": 0.6648031338,
     "half_life_weeks": 8.9167614335
    },
-   "run_id": "E7-fairvalue-20261210T230003-5bc37c",
+   "run_id": "E7-fairvalue-20261212T011735-2e4433",
    "model_version": "mpf-1.0.0",
    "config_hash": "017db8f89711da23",
-   "started_at": "2026-12-10T23:00:03Z",
-   "finished_at": "2026-12-10T23:19:30Z",
-   "runtime_seconds": 1166.76,
+   "started_at": "2026-12-12T01:17:35Z",
+   "finished_at": "2026-12-12T01:41:44Z",
+   "runtime_seconds": 1449.0,
    "quick": false,
    "result": "results/experiments/E7-fairvalue/result.json"
   },
